@@ -35,12 +35,12 @@ def load_config(project_root: Path) -> dict[str, Any]:
 
 
 def select_representative_samples(meta: pd.DataFrame) -> list[tuple[str, str]]:
-    """Select 6 distinct images spanning dark fluorescence, H&E histology, and low contrast."""
+    """Select 8 distinct images spanning all 3 modalities and low-contrast regimes."""
     selected: list[tuple[str, str]] = []
     used_ids: set[str] = set()
 
-    # 1. Very low contrast (smallest std_intensity)
-    low_contrast = meta.sort_values("std_intensity", ascending=True)
+    # 1. Very low-contrast dark fluorescence (smallest std_intensity)
+    low_contrast = meta[meta["mean_intensity"] <= 100].sort_values("std_intensity", ascending=True)
     for _, row in low_contrast.iterrows():
         img_id = row["image_id"]
         if img_id not in used_ids:
@@ -50,7 +50,7 @@ def select_representative_samples(meta: pd.DataFrame) -> list[tuple[str, str]]:
             break
 
     # 2. Bright-BG colored H&E histology
-    histology = meta[(meta["mean_intensity"] > 120) & (meta["color_diff"] > 5)].sort_values(
+    histology = meta[(meta["mean_intensity"] > 100) & (meta["color_diff"] >= 1.0)].sort_values(
         "std_intensity", ascending=False
     )
     for _, row in histology.iloc[::max(1, len(histology) // 4)].iterrows():
@@ -61,7 +61,19 @@ def select_representative_samples(meta: pd.DataFrame) -> list[tuple[str, str]]:
         if len(selected) == 4:
             break
 
-    # 3. Dark-BG fluorescence (clear contrast)
+    # 3. Bright-BG grayscale brightfield (all 1024x1024, sparse small nuclei)
+    bright_gray = meta[(meta["mean_intensity"] > 100) & (meta["color_diff"] < 1.0)].sort_values(
+        "fg_ratio", ascending=True
+    )
+    for _, row in bright_gray.iloc[::max(1, len(bright_gray) // 3)].iterrows():
+        img_id = row["image_id"]
+        if img_id not in used_ids:
+            selected.append((img_id, f"Bright Gray (mu={row['mean_intensity']:.1f}, std={row['std_intensity']:.1f})"))
+            used_ids.add(img_id)
+        if len(selected) == 6:
+            break
+
+    # 4. Dark-BG fluorescence (clear contrast)
     fluorescence = meta[(meta["mean_intensity"] < 30) & (meta["std_intensity"] > 15)].sort_values(
         "std_intensity", ascending=False
     )
@@ -70,7 +82,7 @@ def select_representative_samples(meta: pd.DataFrame) -> list[tuple[str, str]]:
         if img_id not in used_ids:
             selected.append((img_id, f"Dark Fluoresc. (mu={row['mean_intensity']:.1f}, std={row['std_intensity']:.1f})"))
             used_ids.add(img_id)
-        if len(selected) == 6:
+        if len(selected) == 8:
             break
 
     return selected
@@ -91,8 +103,8 @@ def plot_representative_samples(
     mask_dir: Path,
     out_path: Path,
 ) -> None:
-    """Plot and save 6x3 figure of Original RGB | Merged Binary Mask | Overlay."""
-    fig, axes = plt.subplots(len(samples), 3, figsize=(12, 3.2 * len(samples)))
+    """Plot and save figure of Original RGB | Merged Binary Mask | Overlay."""
+    fig, axes = plt.subplots(len(samples), 3, figsize=(11, 2.7 * len(samples)))
     col_titles = ["Original RGB", "Merged Binary Mask", "Overlay (Ground Truth)"]
 
     for r, (img_id, label) in enumerate(samples):
