@@ -1,0 +1,16 @@
+###  ###
+*.Dataset
+/Dataset
+data/raw/
+data/processed/
+*.zip
+weights/
+*.keras
+*.h5
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.Ds_Store
+Thumbs.db
+#
