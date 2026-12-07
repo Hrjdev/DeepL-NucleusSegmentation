@@ -1,0 +1,1 @@
+exp_id,date,owner,model_name,backbone,weights_source,stage,loss,augmentation,img_size,batch_size,lr,epochs_run,seed,val_dice,val_iou,ckpt_path,notes

@@ -11,6 +11,6 @@ weights/
 venv/
 __pycache__/
 .ipynb_checkpoints/
-.Ds_Store
+.DS_Store
 Thumbs.db
 #
