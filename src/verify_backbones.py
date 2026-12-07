@@ -30,7 +30,7 @@ BACKBONE_SPECS = {
             "block_3_expand_relu",   # 64x64
             "block_6_expand_relu",   # 32x32
             "block_13_expand_relu",  # 16x16
-            "block_16_project",      # 8x8 (or out_relu)
+            "out_relu",              # 8x8 (final encoder bottleneck, 1280 ch)
         ],
     },
     "DenseNet121": {

@@ -14,7 +14,7 @@ PyYAML>=6.0
 # Image Processing & Synchronized Segmentation Augmentation
 Pillow>=10.0.0
 opencv-python-headless>=4.9.0
-albumentations>=1.4.0
+albumentations>=2.0.0
 
 # Visualization & Progress
 matplotlib>=3.8.0
@@ -22,7 +22,7 @@ seaborn>=0.13.0
 tqdm>=4.66.0
 
 # Live Demo (Step 10)
-gradio>=4.40.0
+gradio>=6.0.0
 
 # Notebooks (EDA & Error Analysis)
 jupyter>=1.0.0
