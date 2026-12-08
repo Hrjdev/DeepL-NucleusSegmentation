@@ -16,7 +16,6 @@ import cv2
 import gradio as gr
 import keras
 import numpy as np
-import pandas as pd
 from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parent

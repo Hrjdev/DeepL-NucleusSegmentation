@@ -1,49 +1,68 @@
 # Cell Nucleus Foreground Segmentation in Microscopy Images (Project #12)
 
-Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train`) dataset, implemented in **TensorFlow / Keras**.
+Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train` — 670 publicly labeled images) dataset, implemented in **TensorFlow / Keras**.
+
+> **Teammates & AI Assistants:** Read [PROJECT_STATUS.md](PROJECT_STATUS.md) first for the complete progress summary (Days 1–2 done, Days 3–7 roadmap), engineering rules (locked `splits.csv`, test quarantine), and Colab/local setup details.
 
 ## Project Scope
-- **Task:** Binary Semantic Foreground Segmentation (individual instance masks merged into a single binary foreground mask)
+- **Task:** Binary Semantic Foreground Segmentation (individual nucleus masks merged into a single binary foreground mask)
 - **From-Scratch Baselines:** Simple Convolutional Encoder-Decoder (no skip connections) vs. Basic U-Net (with skip connections)
-- **Transfer Learning Backbones (Common U-Net Decoder):** `ResNet50`, `MobileNetV2`, `DenseNet121` (ImageNet-pretrained encoders; Frozen Encoder vs. Selective Fine-Tuning)
-- **Controlled Investigations:** Loss functions (`BCE`, `Dice`, `BCE+Dice`, `Focal+Dice`) and augmentation strategies under varying microscopy contrast regimes
-- **Evaluation:** Per-image mean **Dice** and **IoU**, model size, same-hardware inference speed (Colab Pro NVIDIA L4), qualitative error analysis, and a live **Gradio** demo
+- **Transfer Learning Backbones (Common U-Net Decoder):** `ResNet50`, `MobileNetV2` (`out_relu`), `DenseNet121` (ImageNet-pretrained encoders; Frozen Encoder vs. Selective Fine-Tuning)
+- **Controlled Investigations:** Loss functions (`BCE`, `Dice`, `BCE+Dice`, `Focal+Dice`) and augmentation strategies (`none`, `geometric`, `contrast`) under varying microscopy contrast regimes (`dark_gray`, `bright_color`, `bright_gray`)
+- **Evaluation:** Per-image mean **Dice** and **IoU**, model size, same-hardware inference speed (Google Colab Pro NVIDIA L4), qualitative error analysis, and a live **Gradio** demo
 
 ## Team & Roles (4 Members)
 
 | Activity | Lead | Support |
 | :--- | :---: | :---: |
-| Dataset Exploration, Mask Merging, Modality/Contrast Splitting & `tf.data` Pipeline | Member 1 | Member 2 / Member 4 |
+| Dataset Exploration, Mask Merging, Modality/Contrast Splitting & Contrast Ablations | Member 1 | Member 2 / Member 4 |
 | From-Scratch Baselines (Simple Enc-Dec vs. Basic U-Net) & Loss Function Ablations | Member 2 | Member 1 / Member 3 |
 | Pretrained CNN Encoders (`ResNet50`, `MobileNetV2`, `DenseNet121`) & Transfer Learning | Member 3 | Member 2 / Member 4 |
 | Evaluation Benchmark, Error Analysis, Gradio Demo & Final Report Integration | Member 4 | Member 1 / Member 3 |
 
 ## Hybrid Workflow
-- **Local (Windows / macOS):** Code development, EDA, data preprocessing, visualization, and offline Gradio demonstration.
-- **Google Colab Pro (NVIDIA L4, TF 2.21.0 / Keras 3.13.2):** Model training, ablation runs, and single-hardware final test & inference-time benchmarking.
+- **Local (Windows / macOS M4-M5):** Code development, EDA, data preprocessing, visualization, and offline **Gradio** demonstration.
+- **Google Colab Pro (NVIDIA L4, TF 2.21.0 / Keras 3.13.2):** Full model training, ablation runs, and single-hardware final test & inference-time benchmarking.
 
 ## Repository Structure
 ```text
 DeepLearningProject/
+├── PROJECT_STATUS.md                # Full handoff summary, rules, Day 1-2 results & Day 3-7 plan
+├── DAY1_CHECKLIST.md                # Day 1 execution checklist
+├── DAY2_CHECKLIST.md                # Day 2 execution checklist
+├── README.md                        # Setup, structure & quick commands
+├── requirements.txt                 # Aligned package versions (TF 2.21 / Keras 3.13 / Gradio 6)
+├── app.py                           # Gradio 6.x live demo (auto .keras discovery + Otsu fallback)
+├── evaluate.py                      # Evaluation, contrast breakdown & bs=1 latency benchmark
 ├── configs/config.yaml              # Shared hyperparameters & paths (seed=42, img_size=256)
 ├── data/
 │   ├── metadata.csv                 # Per-image EDA stats (contrast, intensity, fg_ratio)
-│   └── splits.csv                   # Locked stratified train/val/test split (Day 2)
+│   ├── splits.csv                   # LOCKED 70/15/15 group-stratified split (470/100/100)
+│   └── train_stats.json             # Train-only RGB channel mean/std statistics
+├── demo_samples/                    # Sample microscopy images for Gradio demo
 ├── experiments/experiment_log.csv   # Centralized experiment tracking log
-├── notebooks/01_eda_and_masks.ipynb # Initial dataset integrity & EDA notebook
+├── notebooks/01_eda_and_masks.ipynb # Dataset integrity & EDA notebook
 ├── report/
-│   ├── report_outline.md            # Final English report structure & EDA facts
-│   └── figures/                     # Generated figures for report & slides
+│   ├── report_outline.md            # Final English report structure & verified EDA/split facts
+│   └── figures/                     # Generated report figures (fig1..fig4)
 └── src/
+    ├── utils.py                     # Root resolution, config loader & deterministic seeding
     ├── data_prep.py                 # RGBA->RGB conversion & binary mask merging
     ├── eda_visuals.py               # Representative overlay plots & Colab zip packager
-    ├── metrics.py                   # Serializable Dice & IoU metrics
+    ├── split_data.py                # Near-duplicate check, embryo z-stack grouping & split
+    ├── augmentations.py             # Synchronized Albumentations 2.x transforms (INTER_NEAREST masks)
+    ├── dataset.py                   # tf.data pipeline & backbone-specific normalization
+    ├── metrics.py                   # Keras-serializable Dice & IoU metrics
     ├── losses.py                    # BCE, Soft Dice, BCE+Dice, Focal+Dice losses
     ├── models_scratch.py            # Simple Conv Encoder-Decoder & Basic U-Net
-    └── verify_backbones.py          # Pretrained backbone skip-layer & normalization check
+    ├── models_pretrained.py         # ResNet50 / MobileNetV2 / DenseNet121 U-Nets + Stage 2 unfreeze
+    ├── verify_backbones.py          # Pretrained backbone skip-layer & normalization check
+    └── sanity_check.py              # 1-batch (8-image) overfit sanity check
 ```
 
-## Setup & Quick Commands
+## Setup & Quick Commands (Fresh Clone)
+
+### 1. Install Dependencies
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\Activate.ps1
@@ -51,18 +70,24 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-1. **Prepare data locally** (after placing `stage1_train` under `data/raw/`):
-   ```bash
-   python src/data_prep.py
-   python src/eda_visuals.py
-   ```
-2. **Verify metrics, losses, and scratch architectures:**
-   ```bash
-   python src/metrics.py
-   python src/losses.py
-   python src/models_scratch.py
-   ```
-3. **Verify pretrained backbone skip layers (Colab Pro / internet required on first run):**
-   ```bash
-   python src/verify_backbones.py
-   ```
+### 2. Unpack Processed Dataset (`processed_dsb2018.zip`)
+Because `data/raw/`, `data/processed/`, and `*.zip` are excluded from Git, download `processed_dsb2018.zip` (`57.23 MB`) from the team's shared Google Drive and extract it **into `data/processed/`**:
+```bash
+# macOS / Linux / Colab:
+mkdir -p data/processed
+unzip -q processed_dsb2018.zip -d data/processed
+
+# Windows PowerShell:
+# Expand-Archive -Path processed_dsb2018.zip -DestinationPath data\processed -Force
+```
+*(Only run `python src/data_prep.py` if rebuilding `data/processed/` from raw Kaggle `data/raw/stage1_train/`. Do NOT regenerate `data/splits.csv`.)*
+
+### 3. Verify Pipeline & Run Live Demo
+```bash
+python src/metrics.py
+python src/losses.py
+python src/models_scratch.py
+python src/dataset.py                # Requires data/processed/
+python src/models_pretrained.py      # Requires data/processed/ + internet for ImageNet weights
+python app.py                        # Launches Gradio demo (works even with empty weights/)
+```
