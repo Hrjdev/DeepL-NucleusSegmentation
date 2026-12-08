@@ -21,8 +21,11 @@
 - **Contrast & Modality Distribution:** Strong bimodal intensity split between dark-background grayscale fluorescence (`546` images, `mean_intensity <= 100`, median `13.78`) and bright-background microscopy (`124` images, `mean_intensity > 100`), which further separates into **bright colored H&E histology (`108` images)** and **bright grayscale brightfield (`16` images, all `1024x1024`, sparse small nuclei with `fg_ratio` 1.07%–2.64%)**. Overall contrast (`std_intensity`) ranges from `2.36` (ultra-low contrast) to `60.60` (median `14.72`).
 - **Figures:** `report/figures/fig1_eda_representative_samples.png`, `report/figures/fig2_eda_distributions.png`.
 
-## 3. Data Partitioning & Preprocessing Pipeline
-- *(To be completed on Day 2)* Near-duplicate check, contrast/modality stratified `70/15/15` split (`splits.csv`), train-only intensity statistics, synchronized geometric/photometric augmentations, nearest-neighbor mask resizing, backbone-specific `preprocess_input`.
+## 3. Data Partitioning & Preprocessing Pipeline (Verified Day 2 Stats)
+- **Near-Duplicate & Related-Sample Grouping:** Pairwise SHA-256, `16x16` dHash similarity, and `32x32` zero-mean Pearson correlation identified one near-duplicate pair (`20b20ab049..` vs `cb4df20a83..`, `pearson=0.9775`, `dhash_sim=0.9492`) belonging to a 6-slice `603x1272` Drosophila embryo z-stack series; all 6 related embryo slices were grouped into a single `group_id` so related samples never cross partitions.
+- **Stratified Split (`data/splits.csv`, `seed=42`):** Group-aware stratified split across 6 modality/contrast strata (`dark_low`: 128/27/27, `dark_mid`: 127/28/27, `dark_high`: 128/27/27, `he_low`: 38/8/8, `he_high`: 38/8/8, `bright_gray`: 11/2/3), yielding **470 train (70.1%) / 100 val (14.9%) / 100 test (14.9%)** with zero `image_id` or `group_id` leakage.
+- **Train-Only Statistics (`data/train_stats.json`):** Computed strictly from `train` resized to `256x256`: `mean_01=[0.169488, 0.153721, 0.188004]`, `std_01=[0.262862, 0.242197, 0.295517]`.
+- **Preprocessing & Augmentation:** RGB bilinear resize vs. `INTER_NEAREST` binary mask resize (`{0, 1}`); train-only z-score normalization for scratch models vs. native `preprocess_input` (`[0, 255]` RGB) for `ResNet50`, `MobileNetV2`, and `DenseNet121`; synchronized Albumentations (`none`, `geometric`, `contrast`). Verified visually in `report/figures/fig3_preprocessed_augmented_samples.png`.
 
 ## 4. Methodology & Model Architectures
 - **4.1 From-Scratch Baselines:** `Simple Conv Encoder-Decoder` (no skips) vs. `Basic U-Net` (skips), identical `[32, 64, 128, 256, 512]` filter layout.

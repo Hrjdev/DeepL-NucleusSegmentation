@@ -14,3 +14,4 @@ paths:
   processed_dir: "data/processed"
   metadata_csv: "data/metadata.csv"
   splits_csv: "data/splits.csv"
+  train_stats_json: "data/train_stats.json"

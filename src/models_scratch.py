@@ -10,7 +10,7 @@ import keras
 from keras import layers
 
 
-def _conv_block(x: keras.KerasTensor, filters: int, name_prefix: str) -> keras.KerasTensor:
+def conv_block(x: keras.KerasTensor, filters: int, name_prefix: str) -> keras.KerasTensor:
     """Two 3x3 Conv-BatchNorm-ReLU layers with 'same' padding."""
     for i in (1, 2):
         x = layers.Conv2D(
@@ -21,9 +21,12 @@ def _conv_block(x: keras.KerasTensor, filters: int, name_prefix: str) -> keras.K
             kernel_initializer="he_normal",
             name=f"{name_prefix}_conv{i}",
         )(x)
-        x = layers.BatchNormalization(name=f"{name_prefix}_bn{i}")(x)
+        x = layers.BatchNormalization(momentum=0.9, name=f"{name_prefix}_bn{i}")(x)
         x = layers.ReLU(name=f"{name_prefix}_relu{i}")(x)
     return x
+
+
+_conv_block = conv_block
 
 
 def _build_segmentation_cnn(
