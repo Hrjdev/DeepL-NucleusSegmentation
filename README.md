@@ -33,6 +33,7 @@ DeepLearningProject/
 ├── README.md                        # Setup, structure & quick commands
 ├── requirements.txt                 # Aligned package versions (TF 2.21 / Keras 3.13 / Gradio 6)
 ├── app.py                           # Gradio 6.x live demo (auto .keras discovery + Otsu fallback)
+├── train.py                         # Unified CLI trainer (scratch, Stage 1 frozen, Stage 2 --finetune)
 ├── evaluate.py                      # Evaluation, contrast breakdown & bs=1 latency benchmark
 ├── configs/config.yaml              # Shared hyperparameters & paths (seed=42, img_size=256)
 ├── data/
@@ -41,7 +42,9 @@ DeepLearningProject/
 │   └── train_stats.json             # Train-only RGB channel mean/std statistics
 ├── demo_samples/                    # Sample microscopy images for Gradio demo
 ├── experiments/experiment_log.csv   # Centralized experiment tracking log
-├── notebooks/01_eda_and_masks.ipynb # Dataset integrity & EDA notebook
+├── notebooks/
+│   ├── 01_eda_and_masks.ipynb       # Dataset integrity & EDA notebook
+│   └── 02_colab_training.ipynb      # Google Colab Pro (NVIDIA L4) runner for Days 3-6
 ├── report/
 │   ├── report_outline.md            # Final English report structure & verified EDA/split facts
 │   └── figures/                     # Generated report figures (fig1..fig4)
@@ -57,7 +60,8 @@ DeepLearningProject/
     ├── models_scratch.py            # Simple Conv Encoder-Decoder & Basic U-Net
     ├── models_pretrained.py         # ResNet50 / MobileNetV2 / DenseNet121 U-Nets + Stage 2 unfreeze
     ├── verify_backbones.py          # Pretrained backbone skip-layer & normalization check
-    └── sanity_check.py              # 1-batch (8-image) overfit sanity check
+    ├── sanity_check.py              # 1-batch (8-image) overfit sanity check
+    └── visualize.py                 # Curve comparisons, subgroup bars & TP/FP/FN error maps
 ```
 
 ## Setup & Quick Commands (Fresh Clone)
