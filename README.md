@@ -91,3 +91,18 @@ python src/dataset.py                # Requires data/processed/
 python src/models_pretrained.py      # Requires data/processed/ + internet for ImageNet weights
 python app.py                        # Launches Gradio demo (works even with empty weights/)
 ```
+
+### 4. Day 3 Training (Colab Pro L4)
+`train.py` trains one model per run (`bce_dice` loss, `geometric` augmentation, `seed=42`). It saves the best
+checkpoint to `weights/`, the curves to `experiments/curves/`, and appends a row to `experiments/experiment_log.csv`.
+```bash
+python train.py --model simple_encoder_decoder --owner Member2   # scratch, 60 epochs
+python train.py --model basic_unet --owner Member2               # scratch, 60 epochs
+python train.py --model ResNet50 --owner Member3                 # Stage 1 frozen, 35 epochs
+python train.py --model MobileNetV2 --owner Member3              # Stage 1 frozen, 35 epochs
+python train.py --model DenseNet121 --owner Member3              # Stage 1 frozen, 35 epochs
+
+# Check a trained model on validation:
+python evaluate.py --ckpt weights/basic_unet_scratch_bce_dice_geometric.keras --norm_mode scratch
+```
+Quick local test on CPU: add `--epochs 2 --limit 16`.
