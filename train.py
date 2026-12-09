@@ -1,7 +1,10 @@
-"""Day 3 training script: trains ONE model per run.
+"""Training script: trains ONE model per run.
 
 Scratch models  : simple_encoder_decoder, basic_unet
-Pretrained (Stage 1, frozen encoder): ResNet50, MobileNetV2, DenseNet121
+Pretrained      : ResNet50, MobileNetV2, DenseNet121
+  Stage 1 (default)   : encoder frozen, only the decoder trains
+  Stage 2 (--finetune): loads the Stage 1 checkpoint, unfreezes the top 30% of
+                        the encoder (BatchNorm stays frozen), trains with lr=1e-4
 
 Each run saves:
 - weights/<run_name>.keras            best checkpoint by val Dice
@@ -12,6 +15,7 @@ Each run saves:
 Example:
     python train.py --model basic_unet
     python train.py --model ResNet50 --data_dir /content/processed
+    python train.py --model ResNet50 --finetune
 """
 
 import argparse
@@ -28,7 +32,7 @@ import pandas as pd
 from src.dataset import build_tf_dataset
 from src.losses import get_loss
 from src.metrics import dice_metric, iou_metric
-from src.models_pretrained import build_pretrained_unet
+from src.models_pretrained import build_pretrained_unet, unfreeze_top_encoder_blocks
 from src.models_scratch import build_basic_unet, build_simple_encoder_decoder
 from src.utils import get_project_root, load_config, set_global_seed
 
@@ -40,12 +44,13 @@ PRETRAINED_MODELS = ("ResNet50", "MobileNetV2", "DenseNet121")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train one segmentation model (Day 3).")
+    parser = argparse.ArgumentParser(description="Train one segmentation model.")
     parser.add_argument("--model", required=True, choices=[*SCRATCH_MODELS, *PRETRAINED_MODELS])
-    parser.add_argument("--epochs", type=int, default=None, help="Default: 60 scratch, 35 pretrained.")
-    parser.add_argument("--loss", default="bce_dice")
+    parser.add_argument("--finetune", action="store_true", help="Stage 2 (pretrained models only).")
+    parser.add_argument("--epochs", type=int, default=None, help="Default: 60 scratch, 35 stage 1, 30 stage 2.")
+    parser.add_argument("--loss", default="bce_dice", help="bce, dice, bce_dice or focal_dice.")
     parser.add_argument("--aug", default="geometric")
-    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--lr", type=float, default=None, help="Default: 1e-3 (1e-4 for --finetune).")
     parser.add_argument("--data_dir", type=Path, default=None, help="Folder with images/ and masks/.")
     parser.add_argument("--owner", default="")
     parser.add_argument("--limit", type=int, default=None, help="Use only N images (quick test).")
@@ -58,15 +63,30 @@ def main() -> None:
 
     # 1) Model + the normalization mode that matches it
     is_scratch = args.model in SCRATCH_MODELS
+    lr = args.lr or 1e-3
     if is_scratch:
+        if args.finetune:
+            parser.error("--finetune only works with ResNet50, MobileNetV2 or DenseNet121.")
         model = SCRATCH_MODELS[args.model]()
         norm_mode, stage, epochs = "scratch", "scratch", args.epochs or 60
-    else:
+    elif not args.finetune:
         model = build_pretrained_unet(args.model, encoder_trainable=False)
         norm_mode, stage, epochs = args.model, "stage1_frozen", args.epochs or 35
+    else:
+        # Stage 2 continues from the Stage 1 checkpoint trained with the same loss/augmentation
+        stage1_ckpt = (
+            root / "weights" / f"{args.model.lower()}_unet_stage1_frozen_{args.loss}_{args.aug}.keras"
+        )
+        if not stage1_ckpt.exists():
+            parser.error(f"Stage 1 checkpoint not found: {stage1_ckpt}. Train Stage 1 first.")
+        model = keras.models.load_model(stage1_ckpt, compile=False)
+        info = unfreeze_top_encoder_blocks(model, args.model, unfreeze_ratio=0.30, keep_bn_frozen=True)
+        print(f"Loaded {stage1_ckpt.name} | trainable params now: {info['trainable_params']:,}")
+        norm_mode, stage, epochs = args.model, "stage2_finetune", args.epochs or 30
+        lr = args.lr or 1e-4
 
     run_name = f"{model.name}_{stage}_{args.loss}_{args.aug}"
-    print(f"Run: {run_name} | epochs={epochs} | params={model.count_params():,}")
+    print(f"Run: {run_name} | epochs={epochs} | lr={lr} | params={model.count_params():,}")
 
     # 2) Data
     common = dict(
@@ -88,7 +108,7 @@ def main() -> None:
     csv_path = curves_dir / f"{run_name}.csv"
 
     model.compile(
-        optimizer=keras.optimizers.Adam(args.lr),
+        optimizer=keras.optimizers.Adam(lr),
         loss=get_loss(args.loss),
         metrics=[dice_metric, iou_metric],
     )
@@ -125,7 +145,7 @@ def main() -> None:
             run_name, date.today().isoformat(), args.owner, model.name,
             "none" if is_scratch else args.model,
             "random" if is_scratch else "imagenet",
-            stage, args.loss, args.aug, img_size, batch_size, args.lr, len(hist), seed,
+            stage, args.loss, args.aug, img_size, batch_size, lr, len(hist), seed,
             round(float(best["val_dice_metric"]), 4), round(float(best["val_iou_metric"]), 4),
             ckpt_path.relative_to(root).as_posix(),
             f"best_epoch={int(best['epoch']) + 1}" + (f" limit={args.limit}" if args.limit else ""),

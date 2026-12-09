@@ -106,3 +106,19 @@ python train.py --model DenseNet121 --owner Member3              # Stage 1 froze
 python evaluate.py --ckpt weights/basic_unet_scratch_bce_dice_geometric.keras --norm_mode scratch
 ```
 Quick local test on CPU: add `--epochs 2 --limit 16`.
+
+### 5. Day 4 Fine-Tuning & Loss Ablation (Colab Pro L4)
+`--finetune` runs Stage 2: it loads the Stage 1 checkpoint from `weights/`, unfreezes the top 30% of the encoder
+(BatchNorm stays frozen) and trains 30 epochs with `lr=1e-4`. Run it after Stage 1 has finished.
+```bash
+python train.py --model ResNet50 --finetune --owner Member3
+python train.py --model MobileNetV2 --finetune --owner Member3
+python train.py --model DenseNet121 --finetune --owner Member3
+
+# Loss ablation: same model, only the loss changes (bce_dice is the default run above)
+python train.py --model basic_unet --loss bce --owner Member2
+python train.py --model basic_unet --loss dice --owner Member2
+python train.py --model basic_unet --loss focal_dice --owner Member2
+```
+Frozen vs fine-tuned and loss results are compared from the `val_dice` / `val_iou` columns of
+`experiments/experiment_log.csv`. `python app.py` lists every checkpoint in `weights/` automatically.
