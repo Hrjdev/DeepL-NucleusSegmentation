@@ -13,4 +13,5 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
-#*.7z
+#
+*.7z
