@@ -255,6 +255,7 @@ def main() -> None:
     )
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument("--warmup", type=int, default=10)
+    parser.add_argument("--data_dir", type=Path, default=None, help="Folder with images/ and masks/.")
     parser.add_argument("--out_json", type=Path, default=None, help="Optional JSON output path.")
     args = parser.parse_args()
 
@@ -270,6 +271,7 @@ def main() -> None:
         split=args.split,
         threshold=args.threshold,
         warmup_runs=args.warmup,
+        processed_dir=args.data_dir,
     )
     print_evaluation_report(res)
 
