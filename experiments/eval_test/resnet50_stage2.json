@@ -1,0 +1,787 @@
+{
+  "checkpoint": "weights/resnet50_unet_stage2_finetune_bce_dice_geometric.keras",
+  "model_name": "resnet50_unet",
+  "norm_mode": "ResNet50",
+  "split": "test",
+  "num_samples": 100,
+  "threshold": 0.5,
+  "hardware": "GPU: NVIDIA L4",
+  "total_params": 30043553,
+  "disk_size_mb": 295.76,
+  "inference_ms_per_image": 278.05,
+  "mean_dice": 0.9107635771216063,
+  "std_dice": 0.06102097440385016,
+  "mean_iou": 0.8415486230676485,
+  "std_iou": 0.09672093601646076,
+  "global_micro_dice": 0.913061491961817,
+  "global_micro_iou": 0.8400304940983391,
+  "by_modality": {
+    "bright_color": {
+      "count": 16,
+      "mean_dice": 0.8778300517178819,
+      "std_dice": 0.06242035861329815,
+      "mean_iou": 0.7871775938937855,
+      "std_iou": 0.08859858798064836
+    },
+    "bright_gray": {
+      "count": 3,
+      "mean_dice": 0.7599260474230874,
+      "std_dice": 0.03916045933705622,
+      "mean_iou": 0.6143818076766671,
+      "std_iou": 0.04986737486518738
+    },
+    "dark_gray": {
+      "count": 81,
+      "mean_dice": 0.9228555400296945,
+      "std_dice": 0.05066974560977521,
+      "mean_iou": 0.8607021652028923,
+      "std_iou": 0.08393186427873815
+    }
+  },
+  "by_contrast_subgroup": {
+    "bright_gray": {
+      "count": 3,
+      "mean_dice": 0.7599260474230874,
+      "std_dice": 0.03916045933705622,
+      "mean_iou": 0.6143818076766671,
+      "std_iou": 0.04986737486518738
+    },
+    "dark_high": {
+      "count": 27,
+      "mean_dice": 0.8981372037694035,
+      "std_dice": 0.05396938951762129,
+      "mean_iou": 0.8192460870220687,
+      "std_iou": 0.08462003757278411
+    },
+    "dark_low": {
+      "count": 27,
+      "mean_dice": 0.943233489560182,
+      "std_dice": 0.03975883672131628,
+      "mean_iou": 0.8951519727215916,
+      "std_iou": 0.06879643541472157
+    },
+    "dark_mid": {
+      "count": 27,
+      "mean_dice": 0.9271959267594979,
+      "std_dice": 0.04651573203371961,
+      "mean_iou": 0.8677084358650168,
+      "std_iou": 0.07928234200956281
+    },
+    "he_high": {
+      "count": 8,
+      "mean_dice": 0.9102838270706433,
+      "std_dice": 0.016078157665848365,
+      "mean_iou": 0.8357449503834844,
+      "std_iou": 0.027429083005948388
+    },
+    "he_low": {
+      "count": 8,
+      "mean_dice": 0.8453762763651205,
+      "std_dice": 0.07367224793368668,
+      "mean_iou": 0.7386102374040867,
+      "std_iou": 0.10114093512019347
+    }
+  },
+  "per_image_scores": [
+    {
+      "image_id": "01d44a26f6680c42ba94c9bc6339228579a95d0e2695b149b7cc0c9592b21baf",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.7971612903251979,
+      "pred_iou": 0.6627333190374869
+    },
+    {
+      "image_id": "04acab7636c4cf61d288a5962f15fa456b7bde31a021e5deedfbf51288e4001e",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9019196034783806,
+      "pred_iou": 0.8213602631793944
+    },
+    {
+      "image_id": "06350c7cc618be442c15706db7a68e91f313758d224de4608f9b960106d4f9ca",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9069496021230032,
+      "pred_iou": 0.829741797712488
+    },
+    {
+      "image_id": "06c779330d6d3447be21df2b9f05d1088f5b3b50dc48724fc130b1fd2896a68c",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9554043444125742,
+      "pred_iou": 0.9146164253148539
+    },
+    {
+      "image_id": "0bda515e370294ed94efd36bd53782288acacb040c171df2ed97fd691fc9d8fe",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8921434437463435,
+      "pred_iou": 0.8052878675610258
+    },
+    {
+      "image_id": "0e5edb072788c7b1da8829b02a49ba25668b09f7201cf2b70b111fc3b853d14f",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9645482057935975,
+      "pred_iou": 0.9315240083516837
+    },
+    {
+      "image_id": "10328b822b836e67b547b4144e0b7eb43747c114ce4cacd8b540648892945b00",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9538461538467359,
+      "pred_iou": 0.9117647058844801
+    },
+    {
+      "image_id": "11a0170f44e3ab4a8d669ae8ea9546d3a32ebfe6486d9066e5648d30b4e1cb69",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9524913093872396,
+      "pred_iou": 0.9092920354032471
+    },
+    {
+      "image_id": "136000dc18fa6def2d6c98d4d0b2084d13c22eaffe82e26c665bcaa2a9e51261",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.8778849589147704,
+      "pred_iou": 0.782348446258503
+    },
+    {
+      "image_id": "19f0653c33982a416feed56e5d1ce6849fd83314fd19dfa1c5b23c6b66e9868a",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8619791666672464,
+      "pred_iou": 0.7574370709400057
+    },
+    {
+      "image_id": "1d02c4b5921e916b9ddfb2f741fd6cf8d0e571ad51eb20e021c826b5fb87350e",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.9140779220788148,
+      "pred_iou": 0.8417527745916236
+    },
+    {
+      "image_id": "2227fd9b01d67c2bcdb407d3205214e6dfeff9fd0725828e3b3651959942ff4a",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8901414224237534,
+      "pred_iou": 0.8020313942788175
+    },
+    {
+      "image_id": "23830d0e51245fc0c9e410efa4c17d2a7d83a0104a3777130119ab892de47a4e",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8277896740431702,
+      "pred_iou": 0.7061784525476481
+    },
+    {
+      "image_id": "2c83c86dd4e5dacc024b55629375567fb8e320a82ef86f541cfe54764040fc25",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.8961295418661902,
+      "pred_iou": 0.8118067978600427
+    },
+    {
+      "image_id": "30f65741053db713b3f328d31d3234b6fedbe31df65c1a8ea29be28146cab789",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8767179277582552,
+      "pred_iou": 0.7804966797072638
+    },
+    {
+      "image_id": "33618678c167c5e07be02c49d0c43bcd90493ba5d83110a631409a4d3ccc1e51",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9605391616541412,
+      "pred_iou": 0.9240744107136637
+    },
+    {
+      "image_id": "33a5b0ff232b425796ee6a9dd5b516ff9aad54ca723b4ec490bf5cd9b2e2a731",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.8936833749152481,
+      "pred_iou": 0.8078007277955626
+    },
+    {
+      "image_id": "3d0ca3498d97edebd28dbc7035eced40baa4af199af09cbb7251792accaa69fe",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9794238683144507,
+      "pred_iou": 0.9596774193613423
+    },
+    {
+      "image_id": "420f43d21dbaba42bf8c0995b3a2c85537876d594433770c6c6f3d6b779ec15f",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.8966248721546398,
+      "pred_iou": 0.8126201592981831
+    },
+    {
+      "image_id": "43cf6b2ec0b0745ac2b87b4d8780f62e9050d3f5d50a1fcefa42d166191e84c6",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9517807831200752,
+      "pred_iou": 0.9079978384232911
+    },
+    {
+      "image_id": "442c4eb0185698fe7d148c108a46f74abd399aecda2f4f22981a1671cd95dd7d",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.8649356725152517,
+      "pred_iou": 0.762014673153392
+    },
+    {
+      "image_id": "449a9c32e53a37c8a86e01c199155c8da3958b631088e10f6fe43c2119defe51",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.946712018140791,
+      "pred_iou": 0.8988159311094451
+    },
+    {
+      "image_id": "4590d7d47f521df62f3bcb0bf74d1bca861d94ade614d8afc912d1009d607b94",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.92408681424841,
+      "pred_iou": 0.8588860388425837
+    },
+    {
+      "image_id": "4596961c789d3b41916492918797724fe75128239fefc516c3ee75322b7926f0",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9152891233038036,
+      "pred_iou": 0.8438092979136397
+    },
+    {
+      "image_id": "45cc00f2ef95da6698bf590663e319d7c0ed4fb99d42dd3cf4060887da74fb81",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9727407407408215,
+      "pred_iou": 0.9469281799830002
+    },
+    {
+      "image_id": "483b89aa683542f1c63e62f5f71ae8ae1f959caf1c379cd61230a71cd1036732",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9780719900707887,
+      "pred_iou": 0.9570850202446525
+    },
+    {
+      "image_id": "4a424e0cb845cf6fd4d9fe62875552c7b89a4e0276cf16ebf46babe4656a794e",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8265331486814157,
+      "pred_iou": 0.7043515100181302
+    },
+    {
+      "image_id": "4bf6a5ec42032bb8dbbb10d25fdc5211b2fe1ce44b6e577ef89dbda17697d819",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8995268577818111,
+      "pred_iou": 0.8174001011726151
+    },
+    {
+      "image_id": "4d09672bcf5a2661eea00891bbb8191225a06619a849aece37ad10d9dedbde3e",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9491947948349744,
+      "pred_iou": 0.9033023344097239
+    },
+    {
+      "image_id": "4d2cff9a0c8df3a7ef6100fda6f66e865a7670af6a18564767d8019b9ed2fd7b",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9199673032625401,
+      "pred_iou": 0.8517957891850021
+    },
+    {
+      "image_id": "4ee5850b63549794eb3ecd3d5f5673164ac16936e36ecc3700da886e3b616149",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9427191166323926,
+      "pred_iou": 0.8916449086170201
+    },
+    {
+      "image_id": "53ad09e4348767bece0165884bf40c10b72ae18444e3f414a850442f02385efc",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9179597983372031,
+      "pred_iou": 0.848360159749193
+    },
+    {
+      "image_id": "54fe2d3416951cbc48f8718624c86a7ae58b6022a7fa75591b13f625cf53658b",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9625557206543454,
+      "pred_iou": 0.9278143798359263
+    },
+    {
+      "image_id": "55f98f43c152aa0dc8bea513f8ba558cc57494b81ae4ee816977816e79629c50",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.8670116255636919,
+      "pred_iou": 0.7652431791249674
+    },
+    {
+      "image_id": "5bda829acd824821bc1f3f6573cf065d364653d5322f033a4af943f7a6170566",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.964286803501283,
+      "pred_iou": 0.9310365135457536
+    },
+    {
+      "image_id": "5e263abff938acba1c0cff698261c7c00c23d7376e3ceacc3d5d4a655216b16d",
+      "modality": "bright_gray",
+      "stratify_label": "bright_gray",
+      "pred_dice": 0.7873822204101851,
+      "pred_iou": 0.6493243243480186
+    },
+    {
+      "image_id": "610f32e2d9d270d740aec501dcf0c89595e4e623468ad43272adab90520a8f96",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.9155496960377071,
+      "pred_iou": 0.8442523301371324
+    },
+    {
+      "image_id": "68f833de9f8c631cedd7031b8ed9b908c42cbbc1e14254722728a8b7d596fd4c",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.7476688330108033,
+      "pred_iou": 0.5970216606680046
+    },
+    {
+      "image_id": "693bc64581275f04fc456da74f031d583733360a1f6032fa38b3fbf592ff4352",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8380940540209552,
+      "pred_iou": 0.7213097212577106
+    },
+    {
+      "image_id": "6bd18a218d25247dc456aed124c066a6397fb93086e860e4d04014bfa9c9555d",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9421104272594585,
+      "pred_iou": 0.8905564924133127
+    },
+    {
+      "image_id": "6c67b78e8164801059375ed9a607f61e67a7ae347e92e36a7f20514224541d56",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.8940573045634534,
+      "pred_iou": 0.8084119622591375
+    },
+    {
+      "image_id": "724b6b7044522f6d5ea35b55f8fa71d0a45a28687be2b7cac3149943ab816eec",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.8991626581159883,
+      "pred_iou": 0.8167988347658716
+    },
+    {
+      "image_id": "74a7785530687a11ecd073e772f90912d9967d02407a192bfab282c35f55ab94",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.6690476190554988,
+      "pred_iou": 0.5026833631662726
+    },
+    {
+      "image_id": "79fe419488ba98494e3baa35c6fef9662eda1efe325d0ab0ac002f5383245d96",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.9098984096593004,
+      "pred_iou": 0.8346913881442563
+    },
+    {
+      "image_id": "7aa1aaa5e032a980f434c8ed63efb57ab0d338d6154c47f7bb75afdc89f43c04",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9152225917503051,
+      "pred_iou": 0.8436962134268104
+    },
+    {
+      "image_id": "7aae06bc4558829473071defec0b7ab3bfa9c5005548a13da95596bb6a66d105",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9493946913305558,
+      "pred_iou": 0.9036644718021233
+    },
+    {
+      "image_id": "7f38885521586fc6011bef1314a9fb2aa1e4935bd581b2991e1d963395eab770",
+      "modality": "bright_gray",
+      "stratify_label": "bright_gray",
+      "pred_dice": 0.704545454559444,
+      "pred_iou": 0.5438596491561506
+    },
+    {
+      "image_id": "7f4d7b549d0f1a110191e2aded872943d85892bc30667f19fe9de97a5370b08e",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.967630853995605,
+      "pred_iou": 0.9372915276893068
+    },
+    {
+      "image_id": "866a8cba7bfe1ea73e383d6cf492e53752579140c8b833bb56839a55bf79d855",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.8705882353079585,
+      "pred_iou": 0.7708333333767362
+    },
+    {
+      "image_id": "876423522bdec1602917b94163a21e05fc7b692045219b7bc96cdaf638c33c25",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9200525176540221,
+      "pred_iou": 0.8519419070785835
+    },
+    {
+      "image_id": "89be66f88612aae541f5843abcd9c015832b5d6c54a28103b3019f7f38df8a6d",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9658045011757951,
+      "pred_iou": 0.9338703390935827
+    },
+    {
+      "image_id": "8b12e18670e4b24d03567d1e17c0c24fadf0ea2c1e763983dd6bb4c44b7376a6",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9856087125637647,
+      "pred_iou": 0.9716257668733416
+    },
+    {
+      "image_id": "8bef203fce625e4d8c89dca728158be4662dfdfdcd4dc73a6aa39a908c1631bc",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9238440616517715,
+      "pred_iou": 0.8584667228366274
+    },
+    {
+      "image_id": "8d9b4205ddb10fa49a2973b4f3a2dc6923407ae015081e1a52c4b4c2fe8faa53",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9690127865456858,
+      "pred_iou": 0.9398882681577678
+    },
+    {
+      "image_id": "8ecdb93582b2d5270457b36651b62776256ade3aaa2d7432ae65c14f07432d49",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9747031492010995,
+      "pred_iou": 0.9506545820794909
+    },
+    {
+      "image_id": "8f94a80b95a881d0efdec36affc915dca9609f4cba8134c4a91b219d418778aa",
+      "modality": "bright_gray",
+      "stratify_label": "bright_gray",
+      "pred_dice": 0.7878504672996333,
+      "pred_iou": 0.6499614495258318
+    },
+    {
+      "image_id": "94a5a37c3b1153d5c5aef2eca53c960b9f21f2ef1758209d7ec502ec324b03a3",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9870246085016992,
+      "pred_iou": 0.9743816254439592
+    },
+    {
+      "image_id": "958114e5f37d5e1420b410bd716753b3e874b175f2b6958ebf1ec2bdf776e41f",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.921975399302607,
+      "pred_iou": 0.8552452316084511
+    },
+    {
+      "image_id": "9586e48a9a4353f11898a6a4b7475a91574e8af82e99c4b7a5e1f1b18f345f7a",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9298224852075159,
+      "pred_iou": 0.8688488333532141
+    },
+    {
+      "image_id": "9774c82396327929fea05e40ae153cabf0107178b2ae3e40a5709b409793887e",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8615554329916406,
+      "pred_iou": 0.7567829457600016
+    },
+    {
+      "image_id": "9c95eae11da041189e84cda20bdfb75716a6594684de4b6ce12a9aaadbb874c9",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8572638712470453,
+      "pred_iou": 0.7501853224796007
+    },
+    {
+      "image_id": "9ebcfaf2322932d464f15b5662cae4d669b2d785b8299556d73fffcae8365d32",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8920255123223534,
+      "pred_iou": 0.8050957149676234
+    },
+    {
+      "image_id": "a1777737270c5f96c4523dff76e4097756f8f7d4c9d59bac079e31f9510deabd",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9558690666482362,
+      "pred_iou": 0.9154685835999491
+    },
+    {
+      "image_id": "a4c729efb5059893a8b62c7abeba171cb516836f8a20468f6b176dfe2f6f84d1",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9414654113818475,
+      "pred_iou": 0.8894044857007422
+    },
+    {
+      "image_id": "a6593632dcbbe4c9e9429a9cec573d26fd8c91a47d554d315f25e7c2e0280ee3",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9796170475608519,
+      "pred_iou": 0.9600484261525395
+    },
+    {
+      "image_id": "a7a581e6760df4701941670e73d72533e3b0fbd7563488ad92772b41f7709710",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9203061367788221,
+      "pred_iou": 0.8523769265796165
+    },
+    {
+      "image_id": "a7f767ca9770b160f234780e172aeb35a50830ba10dc49c526f4712451abe1d2",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.9433908725468352,
+      "pred_iou": 0.8928475516968363
+    },
+    {
+      "image_id": "ac782d2cad7f515ce7276926209820e386248e3d619b2df81e22d5e3c160b7cb",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9687881998208003,
+      "pred_iou": 0.9394657815713636
+    },
+    {
+      "image_id": "b0d6dfcc95e4d087d232378f860fc3ef9f95ea5a4c26d623a0be091f820a793f",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9755822689711574,
+      "pred_iou": 0.9523285661917005
+    },
+    {
+      "image_id": "b1e3aeb0c56261c17eb71c747d116057b8da7e8c8a6845bdc01b2b3ee2299229",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.8947702731337123,
+      "pred_iou": 0.8095785440685985
+    },
+    {
+      "image_id": "b1eb0123fe2d8c825694b193efb7b923d95effac9558ee4eaf3116374c2c94fe",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.8324334841196924,
+      "pred_iou": 0.7129645059180723
+    },
+    {
+      "image_id": "b3a9f4c9035a0df7e033b18c63bfb0f0d87ff5a4d9aa8bdf417159bb733abb80",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9798515376468796,
+      "pred_iou": 0.9604989605030666
+    },
+    {
+      "image_id": "b909aa8f6f4bec37c3fb6ff5a85d166162d07983506fcc57be742b0f9dbafbf7",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.887779626549037,
+      "pred_iou": 0.7982047872362786
+    },
+    {
+      "image_id": "bb481eae02085bbae08742f702b9ab7d8b2ff9df2fbefeee9fac51f7c77dd01f",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8289725169720624,
+      "pred_iou": 0.7079018460185963
+    },
+    {
+      "image_id": "bbce7ebc40323a0eff6574d0c3842f50f907f55fbfb46c777f0ed9a49e98ff9b",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9600962804168638,
+      "pred_iou": 0.9232549728757812
+    },
+    {
+      "image_id": "be1916d0e5592c17f971315b5de720ef6894173087399daed94a52ef109c1572",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8890566037819579,
+      "pred_iou": 0.8002717391575718
+    },
+    {
+      "image_id": "bf7691b0a79811fa068b7408cbce636a73f01ef9e971a95da1a2d96df73782b6",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9438641188964427,
+      "pred_iou": 0.893695722098847
+    },
+    {
+      "image_id": "bff985591dd5d6303018a6e9a3dcfb336771a414ad4605c24ce1c1155fc86a96",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9129554655899813,
+      "pred_iou": 0.8398510242185071
+    },
+    {
+      "image_id": "c169a7782a69ea2f38f64d2739de189e88adbcfd4a829721def8c89ecabe8b71",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9563706357270054,
+      "pred_iou": 0.9163891592811292
+    },
+    {
+      "image_id": "c2a646a819f59a4e816e0ee8ea00ba10d5de9ac20b5a435c41192637790dabee",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9471745662503909,
+      "pred_iou": 0.899650156510778
+    },
+    {
+      "image_id": "c322c72b9d411e631580fee9312885088b4bb14ed297aa4b246ec943533b3ffb",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.898925915728479,
+      "pred_iou": 0.8164082041112353
+    },
+    {
+      "image_id": "c3bec1066aae20f48b82975e7e8b684cd67635a8baf211e4d9e3e13bc54c5d06",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.9034107553883586,
+      "pred_iou": 0.8238369652336609
+    },
+    {
+      "image_id": "c6de542205b891eed5c40e6d8ae3d03a6ca39b26dc445b4dbc64340d4d64dd2d",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9304677623305646,
+      "pred_iou": 0.8699763593534307
+    },
+    {
+      "image_id": "cbff60361ded0570e5d50429a1aa51d81471819bc9b38359f03cfef76de0038c",
+      "modality": "bright_color",
+      "stratify_label": "he_low",
+      "pred_dice": 0.8851114959187012,
+      "pred_iou": 0.7939013566641695
+    },
+    {
+      "image_id": "d827a7d80fc67487a3237135e0d43ae01b7bbcb135e1a167601fc974a8348c51",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.8795660532828923,
+      "pred_iou": 0.7850226743499813
+    },
+    {
+      "image_id": "ddf1bf458312de2895dd9cc5ce7ec9d334ad54c35edc96ad6001d20b1d8588d8",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.7740595430469869,
+      "pred_iou": 0.6314006024235166
+    },
+    {
+      "image_id": "e23e11414ee645b51081fb202d38b793f0c8ef2940f8228ded384899d21b02c2",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8884711393266712,
+      "pred_iou": 0.7993235000565636
+    },
+    {
+      "image_id": "e49fc2b4f1f39d481a6525225ab3f688be5c87f56884456ad54c953315efae83",
+      "modality": "bright_color",
+      "stratify_label": "he_high",
+      "pred_dice": 0.9049792724395525,
+      "pred_iou": 0.8264494448941833
+    },
+    {
+      "image_id": "e4ae1ceddb279bac30273ca7ac480025ce2e7287328f5272234b5bbca6d13135",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9764029347615228,
+      "pred_iou": 0.9538938395988418
+    },
+    {
+      "image_id": "e66f25e175abab08ecb4e5f6859db64a211e0ddffb262d7e727b9d9bd4aad2d2",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9627367135014436,
+      "pred_iou": 0.9281507656108274
+    },
+    {
+      "image_id": "ead9464a50a17f74bf1b6471d94ecce8d887cf518c8fedc6c6048eb948bc4e49",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9909090909095042,
+      "pred_iou": 0.9819819819836052
+    },
+    {
+      "image_id": "edd36ed822e7ed760ff73e0524df22aa5bf5c565efcdc6c39603239c0896e7a8",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8381971064676698,
+      "pred_iou": 0.7214624022153081
+    },
+    {
+      "image_id": "f35ab34528e3e2d2589d24cbffc0e10024dfc474a68585d0b5feb7b05aa0067f",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.9656909033690371,
+      "pred_iou": 0.9336579427916215
+    },
+    {
+      "image_id": "f43169e3d8b4f71e687945b9e72cbfdfe2e40e68842568e6a30c60d64c1378b6",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9652076318749494,
+      "pred_iou": 0.9327548806965743
+    },
+    {
+      "image_id": "f73e37957c74f554be132986f38b6f1d75339f636dfe2b681a0cf3f88d2733af",
+      "modality": "dark_gray",
+      "stratify_label": "dark_high",
+      "pred_dice": 0.8902865129284259,
+      "pred_iou": 0.8022670025202024
+    },
+    {
+      "image_id": "f93ec5e683d81005ffc2a84a1c0299b2406ad14b764b824e013f7ca3a13833b5",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9528612146464277,
+      "pred_iou": 0.9099664991643642
+    },
+    {
+      "image_id": "f9ac03b0344ce8c48bc058448541f9211a1e5f4c94fdaf633dd534328d8610ab",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.9750878313641794,
+      "pred_iou": 0.9513867248379125
+    },
+    {
+      "image_id": "fc22db33a2495f58f118bc182c0087e140df14ccb8dad51373e1a54381f683de",
+      "modality": "dark_gray",
+      "stratify_label": "dark_mid",
+      "pred_dice": 0.903726708075068,
+      "pred_iou": 0.8243626062340715
+    },
+    {
+      "image_id": "fc345dac2205deb169bd70197f07f053bada80b61ffa69fdfb490758323ead69",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.985299960270747,
+      "pred_iou": 0.971025841819027
+    },
+    {
+      "image_id": "ff3e512b5fb860e5855d0c05b6cf5a6bcc7792e4be1f0bdab5a00af0e18435c0",
+      "modality": "dark_gray",
+      "stratify_label": "dark_low",
+      "pred_dice": 0.896890343701667,
+      "pred_iou": 0.8130563798312039
+    }
+  ]
+}
