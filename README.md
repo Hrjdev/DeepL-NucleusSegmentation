@@ -2,7 +2,7 @@
 
 Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train` — 670 publicly labeled images) dataset, implemented in **TensorFlow / Keras**.
 
-> **Teammates & AI Assistants:** Read [PROJECT_STATUS.md](PROJECT_STATUS.md) first for the complete progress summary (Days 1–2 done, Days 3–7 roadmap), engineering rules (locked `splits.csv`, test quarantine), and Colab/local setup details.
+> **Project Status:** Complete — See [report/final_report.md](report/final_report.md) for the full 10-section English report and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified benchmark summaries and engineering rules.
 
 ## Project Scope
 - **Task:** Binary Semantic Foreground Segmentation (individual nucleus masks merged into a single binary foreground mask)
@@ -40,14 +40,19 @@ DeepLearningProject/
 │   ├── metadata.csv                 # Per-image EDA stats (contrast, intensity, fg_ratio)
 │   ├── splits.csv                   # LOCKED 70/15/15 group-stratified split (470/100/100)
 │   └── train_stats.json             # Train-only RGB channel mean/std statistics
-├── demo_samples/                    # Sample microscopy images for Gradio demo
-├── experiments/experiment_log.csv   # Centralized experiment tracking log
+├── demo_samples/                    # Unseen test microscopy samples for Gradio demo
+├── experiments/
+│   ├── experiment_log.csv           # Centralized log (all 17 trained experiments)
+│   ├── curves/                      # Per-epoch CSV & PNG loss/Dice curves
+│   ├── eval_val/                    # Standalone val evaluations & threshold sweep
+│   └── eval_test/                   # Locked single-L4 held-out test JSON benchmarks
 ├── notebooks/
 │   ├── 01_eda_and_masks.ipynb       # Dataset integrity & EDA notebook
 │   └── 02_colab_training.ipynb      # Google Colab Pro (NVIDIA L4) runner for Days 3-6
 ├── report/
-│   ├── report_outline.md            # Final English report structure & verified EDA/split facts
-│   └── figures/                     # Generated report figures (fig1..fig4)
+│   ├── final_report.md              # Complete English Final Report (Sections 1-10)
+│   ├── report_outline.md            # Report outline with verified EDA/split facts
+│   └── figures/                     # EDA, curves, subgroup bars & TP/FP/FN error maps
 └── src/
     ├── utils.py                     # Root resolution, config loader & deterministic seeding
     ├── data_prep.py                 # RGBA->RGB conversion & binary mask merging
@@ -74,12 +79,13 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Unpack Processed Dataset (`processed_dsb2018.zip`)
-Because `data/raw/`, `data/processed/`, and `*.zip` are excluded from Git, download `processed_dsb2018.zip` (`57.23 MB`) from the team's shared Google Drive and extract it **into `data/processed/`**:
+### 2. Unpack Processed Dataset & Optional Model Checkpoints
+Because `data/raw/`, `data/processed/`, `weights/*.keras`, and `*.zip` are excluded from Git, download `processed_dsb2018.zip` (`57.23 MB`) and trained `.keras` checkpoints (from `DeepLearningProject/weights/` on the team's shared Google Drive):
 ```bash
 # macOS / Linux / Colab:
-mkdir -p data/processed
+mkdir -p data/processed weights
 unzip -q processed_dsb2018.zip -d data/processed
+# Copy desired .keras checkpoint(s) (e.g., mobilenetv2_unet_stage2_finetune_focal_dice_none.keras) into weights/
 
 # Windows PowerShell:
 # Expand-Archive -Path processed_dsb2018.zip -DestinationPath data\processed -Force
@@ -124,5 +130,16 @@ python train.py --model basic_unet --loss bce --owner Member2
 python train.py --model basic_unet --loss dice --owner Member2
 python train.py --model basic_unet --loss focal_dice --owner Member2
 ```
-Frozen vs fine-tuned and loss results are compared from the `val_dice` / `val_iou` columns of
-`experiments/experiment_log.csv`. `python app.py` lists every checkpoint in `weights/` automatically.
+### 6. Final Held-Out Test Benchmark Summary (`test`, `n=100`, NVIDIA L4, `th=0.5`)
+
+| Model Architecture | Variant | Params (M) | Size (MB) | L4 Latency | Test Mean Dice ± Std | Test Mean IoU | Test Micro Dice |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Simple Conv Enc-Dec` | `bce_dice`, `geometric` | `6.99M` | `80.17` | `61.31 ms` | `0.8882 ± 0.0787` | `0.8068` | `0.8931` |
+| `Basic U-Net` | `bce_dice`, `geometric` | `7.77M` | `89.14` | `63.62 ms` | `0.9015 ± 0.0813` | `0.8292` | `0.9050` |
+| `Basic U-Net` | `focal_dice`, `none` | `7.77M` | `89.14` | `63.66 ms` | `0.9070 ± 0.0835` | `0.8387` | `0.9121` |
+| `ResNet50-UNet` Stage 2 | `bce_dice`, `geometric` | `30.04M` | `295.76` | `278.05 ms` | `0.9108 ± 0.0610` | `0.8415` | `0.9131` |
+| `DenseNet121-UNet` Stage 2 | `bce_dice`, `geometric` | `12.97M` | `118.11` | `500.88 ms` | `0.9121 ± 0.0610` | `0.8437` | `0.9153` |
+| **`MobileNetV2-UNet` Stage 2** | **`bce_dice`, `geometric`** | **`6.86M`** | **`75.61`** | `189.68 ms` | **`0.9138 ± 0.0586`** | **`0.8462`** | `0.9144` |
+| **`MobileNetV2-UNet` Stage 2** | **`focal_dice`, `none`** | **`6.86M`** | **`75.61`** | `189.52 ms` | `0.9128 ± 0.0582` | `0.8446` | **`0.9164`** |
+
+Full analysis, contrast-subgroup tables, qualitative TP/FP/FN error grids, limitations, and references are in [report/final_report.md](report/final_report.md).

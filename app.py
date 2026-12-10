@@ -30,10 +30,18 @@ OTSU_FALLBACK_LABEL = "Otsu Thresholding Fallback (No .keras Model)"
 
 
 def discover_checkpoints(weights_dir: Path) -> list[str]:
-    """List available .keras checkpoints in weights/ (prioritizing non-sanity checkpoints)."""
+    """List available .keras checkpoints in weights/ (prioritizing trained Stage 2 models)."""
     if not weights_dir.exists():
         return [OTSU_FALLBACK_LABEL]
-    ckpts = sorted(weights_dir.glob("*.keras"), key=lambda p: ("sanity" in p.stem.lower(), p.name))
+    ckpts = sorted(
+        weights_dir.glob("*.keras"),
+        key=lambda p: (
+            "sanity" in p.stem.lower(),
+            "stage2" not in p.stem.lower(),
+            "focal_dice_none" not in p.stem.lower(),
+            p.name,
+        ),
+    )
     choices = [p.name for p in ckpts]
     choices.append(OTSU_FALLBACK_LABEL)
     return choices
@@ -206,7 +214,7 @@ def build_demo() -> gr.Blocks:
             gr.Examples(
                 examples=examples,
                 inputs=[input_img],
-                label="Sample Validation Microscopy Images (Replaced by Unseen Test Samples on Day 6)",
+                label="Sample Unseen Test Microscopy Images (Fluorescence High/Low Contrast, H&E Histology, Brightfield Gray)",
             )
 
         inputs = [input_img, ckpt_dropdown, norm_dropdown, threshold_slider, alpha_slider]

@@ -1,6 +1,6 @@
-# Project Handoff, Current Status & Remaining Roadmap (Days 1–7)
+# Project Handoff, Current Status & Final Results (Days 1–7 Complete)
 
-> **For Teammates & AI Coding Assistants:** Read this document first after cloning the repository. It summarizes the exact project objective, non-negotiable rules, verified progress through **Day 2**, what remains for **Days 3–7**, and exact setup steps so nothing breaks on Windows, macOS (M4/M5), or Google Colab Pro.
+> **For Teammates & AI Coding Assistants:** Days 1–7 are **COMPLETE**. All 17 experiments (`train.py`), validation ablations (`experiments/eval_val/`), single-GPU **NVIDIA L4** held-out test benchmarks (`experiments/eval_test/`), qualitative error analysis (`report/figures/`), unseen-test Gradio demo samples (`demo_samples/`), and the complete English Final Report ([report/final_report.md](report/final_report.md)) are in place. Do **not** alter `data/splits.csv`, `data/train_stats.json`, or re-tune on `test`.
 
 ---
 
@@ -66,43 +66,34 @@
 
 ---
 
-## 4. Remaining Work Plan (Days 3–7)
+## 4. Completed Work & Key Findings (Days 3–7 DONE)
 
-### Team Role Matrix (Every Member Codes & Runs Experiments)
+All runs below used identical `data/splits.csv` (`470 train / 100 val / 100 test`, `seed=42`, `img_size=256`, `batch_size=16`) and are logged in `experiments/experiment_log.csv` (`exp 0..16`). Final test evaluation ran once on a single **Google Colab Pro NVIDIA L4** at the validation-locked threshold `0.5`:
 
-| Role | Primary Ownership (Days 3–7) | Support |
+### Final Held-Out Test Summary (`test`, `n=100`, NVIDIA L4, `th=0.5`)
+
+| Model | Variant (`loss / aug`) | Params / Size | L4 `bs=1` | Val Mean Dice | Test Mean Dice ± Std | Test Mean IoU | Test Micro Dice |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `simple_encoder_decoder` | `bce_dice / geometric` | `6.99M / 80.17 MB` | `61.31 ms` | `0.8999` | `0.8882 ± 0.0787` | `0.8068` | `0.8931` |
+| `basic_unet` | `bce_dice / geometric` | `7.77M / 89.14 MB` | `63.62 ms` | `0.9150` | `0.9015 ± 0.0813` | `0.8292` | `0.9050` |
+| `basic_unet` | `focal_dice / none` | `7.77M / 89.14 MB` | `63.66 ms` | `0.9206` | `0.9070 ± 0.0835` | `0.8387` | `0.9121` |
+| `basic_unet` | `focal_dice / contrast` | `7.77M / 89.14 MB` | `63.98 ms` | `0.9133` | `0.9021 ± 0.0797` | `0.8298` | `0.9041` |
+| `resnet50_unet` Stage 2 | `bce_dice / geometric` | `30.04M / 295.76 MB` | `278.05 ms` | `0.9212` | `0.9108 ± 0.0610` | `0.8415` | `0.9131` |
+| `densenet121_unet` Stage 2 | `bce_dice / geometric` | `12.97M / 118.11 MB` | `500.88 ms` | `0.9209` | `0.9121 ± 0.0610` | `0.8437` | `0.9153` |
+| **`mobilenetv2_unet` Stage 2** | **`bce_dice / geometric`** | **`6.86M / 75.61 MB`** | `189.68 ms` | `0.9218` | **`0.9138 ± 0.0586`** | **`0.8462`** | `0.9144` |
+| **`mobilenetv2_unet` Stage 2** | **`focal_dice / none`** | **`6.86M / 75.61 MB`** | `189.52 ms` | **`0.9240`** | `0.9128 ± 0.0582` | `0.8446` | **`0.9164`** |
+
+- **Days 3–5 Summary:** Skip connections raised Test Dice `+0.0133`; `focal_dice` beat `bce`, `dice`, and `bce_dice` on `val` (`bright_gray` `0.4762 -> 0.7212`); Stage 2 `MobileNetV2` cut parameter count below scratch baselines (`6.86M`) while cutting Test std (`0.0813 -> 0.0582`).
+- **Day 6–7 Deliverables:** `report/figures/fig5`–`fig7` + TP/FP/FN Best-5/Worst-5 grids (`error_analysis_*.png`), unseen test `demo_samples/`, polished `app.py` (prioritizes Stage 2 checkpoints), and full English report in [`report/final_report.md`](report/final_report.md).
+
+### Team Role Matrix (4 Members)
+
+| Role | Primary Ownership | Support |
 | :--- | :--- | :--- |
-| **Member 1** | Data pipeline maintenance, **Contrast Augmentation Ablation** (Day 5), subgroup analysis, Report Sec 1–3 | Member 2 / Member 4 |
-| **Member 2** | `train_scratch.py`, **Simple Enc-Dec & Basic U-Net full training** (Day 3), **Loss Function Ablation** (Day 4–5), Report Sec 4.1 & 5.1–5.3 | Member 1 / Member 3 |
-| **Member 3** | `train_transfer.py`, **3 Pretrained U-Nets Stage 1 Frozen** (Day 3) & **Stage 2 Fine-Tuning** (Day 4), Combined Best Candidate, Report Sec 4.2–4.3 & 5.2 | Member 2 / Member 4 |
-| **Member 4** | Same-GPU **Colab L4 Final Test Benchmark** (`evaluate.py`), `src/visualize.py` (**Error Analysis**), **Gradio Demo** (`app.py`), **Final Report & Slides** integration | All Members |
-
-### Day-by-Day Remaining Tasks
-
-- **Day 3 — Full Baseline & Stage 1 (Frozen) Training (Colab Pro L4):**
-  - Build `train_scratch.py` and `train_transfer.py` (supporting `--data_dir` for Colab `/content/processed`, saving best `.keras` checkpoints by `val_dice`, saving training curve CSVs/plots, and appending rows to `experiments/experiment_log.csv`).
-  - Train **5 models** under identical `splits.csv`, `bce_dice` loss, `geometric` aug, `seed=42`:
-    1. `Simple Conv Encoder-Decoder` (scratch, 60–80 epochs)
-    2. `Basic U-Net` (scratch, 60–80 epochs)
-    3. `ResNet50-UNet` Stage 1 Frozen (35 epochs)
-    4. `MobileNetV2-UNet` Stage 1 Frozen (35 epochs)
-    5. `DenseNet121-UNet` Stage 1 Frozen (35 epochs)
-- **Day 4 — Stage 2 Fine-Tuning & Loss Ablation Start (Colab Pro L4):**
-  - Load Stage 1 best checkpoints and run Stage 2 selective unfreezing (`unfreeze_top_encoder_blocks(..., keep_bn_frozen=True)`, `lr=1e-4` / `5e-5`, `ReduceLROnPlateau` + `EarlyStopping`) for all 3 pretrained encoders.
-  - Compare Frozen vs Fine-Tuned `val_dice` / `val_iou`.
-  - Begin Loss Function ablation (`bce`, `dice`, `bce_dice`, `focal_dice`) on the strongest base architecture.
-  - Connect a real trained `.keras` model into `app.py` and test locally + on Colab.
-- **Day 5 — Controlled Ablations & Model Lock (Colab Pro L4):**
-  - Finish Loss Function ablation (4 losses) and evaluate **by contrast subgroup** (`dark_low`, `bright_gray`, `he_low`, etc.).
-  - Run Contrast Augmentation ablation (`none` vs `geometric` vs `contrast`) holding architecture + best loss constant.
-  - Train combined best candidate if optimal loss + contrast aug weren't paired yet.
-  - Sweep validation decision threshold (`0.3, 0.4, 0.5, 0.6, 0.7`) on `val` only; **lock all final models** (no more training after Day 5!).
-- **Day 6 — Held-Out Test Benchmark, Error Analysis & Demo Finalization:**
-  - Run `evaluate.py --split test --confirm_test` on **all final models in a single Colab Pro NVIDIA L4 session** to record Test Dice, Test IoU, Contrast-Subgroup Dice/IoU, Params, Disk Size (MB), and `batch_size=1` Inference Latency (`ms/img`).
-  - Write `src/visualize.py` to generate training curves and Top-5 Best + Top-5 Worst test predictions (`Original | GT | Prediction | TP/FP/FN Error Map`) and classify failure modes.
-  - Update `demo_samples/` with unseen `test` images, verify offline Gradio demo on MacBook Pro M5 / Windows, and have a different teammate test fresh installation from `README.md`.
-- **Day 7 — Final English Report, Slides & Rehearsal:**
-  - Complete the 10-section English Final Report PDF (using `report/report_outline.md` as the template), 12–15 slide English Presentation, final `README.md` with Google Drive model weights link, Individual Contribution Table, and 4-member Q&A rehearsal.
+| **Member 1** | Data pipeline, EDA/splitting, **Contrast Augmentation Ablation**, subgroup analysis, Report Sec 1–3 | Member 2 / Member 4 |
+| **Member 2** | **Simple Enc-Dec & Basic U-Net training**, **Loss Function Ablation**, Report Sec 4.1 & 5.1–5.3 | Member 1 / Member 3 |
+| **Member 3** | **3 Pretrained U-Nets Stage 1 Frozen & Stage 2 Fine-Tuning**, Combined Best runs, Report Sec 4.2–4.3 & 5.2 | Member 2 / Member 4 |
+| **Member 4** | Same-GPU **Colab L4 Final Test Benchmark**, `src/visualize.py` **Error Analysis**, **Gradio Demo** (`app.py`), **Final Report** | All Members |
 
 ---
 
