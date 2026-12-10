@@ -1,5 +1,7 @@
 # Gün 2 — Adım Adım Uygulama Rehberi ve Kontrol Listesi (Checklist)
 
+> **Durum:** Tamamlandı (Arşiv / Çalışma Notu). Nihai proje sonuçları ve İngilizce final raporu için [report/final_report.md](report/final_report.md) ve [PROJECT_STATUS.md](PROJECT_STATUS.md) dosyalarına bakın.
+
 > **Hedef:** Veri bölmesini (`splits.csv`) sızıntısız şekilde kalıcı olarak kilitlemek, görüntü + maske senkron preprocessing/augmentation pipeline'ını (`src/dataset.py`, `src/augmentations.py`) kurup görsel olarak doğrulamak, 3 pretrained U-Net mimarisini (`src/models_pretrained.py`) hazırlamak, 5 modelin tamamında (`2 scratch + 3 pretrained`) sanity check / smoke test çalıştırmak ve `evaluate.py` + `app.py` (Gradio) iskeletini ayağa kaldırmak.  
 > **Kritik Gün 2 Kuralı:** Gün 2 sonunda kilitlenen `data/splits.csv` dosyası proje sonuna kadar **değiştirilmez** ve `test` bölmesine **6. güne kadar kesinlikle dokunulmaz**.
 

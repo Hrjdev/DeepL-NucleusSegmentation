@@ -1,8 +1,9 @@
 # Cell Nucleus Foreground Segmentation in Microscopy Images (Project #12)
 
-Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train` — 670 publicly labeled images) dataset, implemented in **TensorFlow / Keras**.
+Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train` — 670 publicly labeled images, https://www.kaggle.com/competitions/data-science-bowl-2018/data) dataset, implemented in **TensorFlow / Keras**.
 
-> **Project Status:** Complete — See [report/final_report.md](report/final_report.md) for the full 10-section English report and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified benchmark summaries and engineering rules.
+> **Project Status:** Complete — See [report/final_report.md](report/final_report.md) for the full 10-section English report and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified benchmark summaries and engineering rules.  
+> **Trained Weights & Dataset Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`)
 
 ## Project Scope
 - **Task:** Binary Semantic Foreground Segmentation (individual nucleus masks merged into a single binary foreground mask)
@@ -15,10 +16,10 @@ Binary semantic foreground segmentation of cell nuclei from heterogeneous micros
 
 | Activity | Lead | Support |
 | :--- | :---: | :---: |
-| Dataset Exploration, Mask Merging, Modality/Contrast Splitting & Contrast Ablations | Member 1 | Member 2 / Member 4 |
-| From-Scratch Baselines (Simple Enc-Dec vs. Basic U-Net) & Loss Function Ablations | Member 2 | Member 1 / Member 3 |
-| Pretrained CNN Encoders (`ResNet50`, `MobileNetV2`, `DenseNet121`) & Transfer Learning | Member 3 | Member 2 / Member 4 |
-| Evaluation Benchmark, Error Analysis, Gradio Demo & Final Report Integration | Member 4 | Member 1 / Member 3 |
+| Dataset Exploration, Mask Merging, Modality/Contrast Splitting & Contrast Ablations | **Emir Erbil** *(Member 1)* | Mehmet Furkan Can / Taygan Tunç |
+| From-Scratch Baselines (Simple Enc-Dec vs. Basic U-Net) & Loss Function Ablations | **Mehmet Furkan Can** *(Member 2)* | Emir Erbil / Muhammed Yusuf Çakır |
+| Pretrained CNN Encoders (`ResNet50`, `MobileNetV2`, `DenseNet121`) & Transfer Learning | **Muhammed Yusuf Çakır** *(Member 3)* | Mehmet Furkan Can / Taygan Tunç |
+| Evaluation Benchmark, Error Analysis, Gradio Demo & Final Report Integration | **Taygan Tunç** *(Member 4)* | Emir Erbil / Muhammed Yusuf Çakır |
 
 ## Hybrid Workflow
 - **Local (Windows / macOS M4-M5):** Code development, EDA, data preprocessing, visualization, and offline **Gradio** demonstration.
@@ -27,7 +28,7 @@ Binary semantic foreground segmentation of cell nuclei from heterogeneous micros
 ## Repository Structure
 ```text
 DeepLearningProject/
-├── PROJECT_STATUS.md                # Full handoff summary, rules, Day 1-2 results & Day 3-7 plan
+├── PROJECT_STATUS.md                # Complete Days 1-7 status, verified results & setup guide
 ├── DAY1_CHECKLIST.md                # Day 1 execution checklist
 ├── DAY2_CHECKLIST.md                # Day 2 execution checklist
 ├── README.md                        # Setup, structure & quick commands
@@ -79,18 +80,24 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Unpack Processed Dataset & Optional Model Checkpoints
-Because `data/raw/`, `data/processed/`, `weights/*.keras`, and `*.zip` are excluded from Git, download `processed_dsb2018.zip` (`57.23 MB`) and trained `.keras` checkpoints (from `DeepLearningProject/weights/` on the team's shared Google Drive):
-```bash
-# macOS / Linux / Colab:
-mkdir -p data/processed weights
-unzip -q processed_dsb2018.zip -d data/processed
-# Copy desired .keras checkpoint(s) (e.g., mobilenetv2_unet_stage2_finetune_focal_dice_none.keras) into weights/
+### 2. Download Trained Weights & Dataset Archives (Google Drive)
+Because `data/raw/`, `data/processed/`, `weights/*.keras`, `*.zip`, and `*.7z` are excluded from Git, download the shared Google Drive folder:
 
-# Windows PowerShell:
-# Expand-Archive -Path processed_dsb2018.zip -DestinationPath data\processed -Force
+- **Google Drive Link:** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing
+  - `weights.zip` — Trained `.keras` model checkpoints (extract into `weights/` at the repository root).
+  - `data.7z` — Project `data/` folder containing `data/processed/` (`670` RGB images + `670` merged binary masks) along with metadata/splits (extract so `data/processed/images/` and `data/processed/masks/` exist).
+  - `data-science-bol-2018.zip` — Original raw Kaggle Data Science Bowl 2018 archive (source: https://www.kaggle.com/competitions/data-science-bowl-2018/data; only needed if rebuilding `data/processed/` from scratch via `python src/data_prep.py`).
+
+```bash
+# Example unpacking after downloading from Google Drive:
+# 1) Trained checkpoints -> weights/
+mkdir -p weights
+unzip -q weights.zip -d weights          # Windows: Expand-Archive weights.zip -DestinationPath weights -Force
+
+# 2) Processed dataset -> data/ (extract data.7z using 7-Zip / p7zip so data/processed/images & masks exist)
+7z x data.7z -o. -y
 ```
-*(Only run `python src/data_prep.py` if rebuilding `data/processed/` from raw Kaggle `data/raw/stage1_train/`. Do NOT regenerate `data/splits.csv`.)*
+*(Important: Keep original `.keras` filenames inside `weights/` so `app.py` auto-detects the correct normalization mode — `MobileNetV2`, `ResNet50`, `DenseNet121`, or `scratch` — or manually pick the matching normalization mode in the Gradio dropdown. Do **NOT** regenerate `data/splits.csv`.)*
 
 ### 3. Verify Pipeline & Run Live Demo
 ```bash

@@ -1,5 +1,7 @@
 # Final Report Outline (English) — Project #12
 
+> **Status:** Archived Outline (Completed). See the complete, fully populated 10-section English Final Report in [final_report.md](final_report.md).
+
 > Pre-populated with verified Day 1 EDA statistics so the team can draft directly without guesswork.
 
 ## Title & Abstract

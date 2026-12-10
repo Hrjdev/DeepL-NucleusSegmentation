@@ -1,8 +1,10 @@
 # Cell Nucleus Foreground Segmentation in Microscopy Images: A Comparative Study of From-Scratch CNNs, Pretrained U-Net Encoders, and Contrast-Aware Training
 
 **Course:** Deep Learning Project — Topic #12  
-**Team Size:** 4 Members (Member 1, Member 2, Member 3, Member 4)  
-**Repository:** `https://github.com/Hrjdev/DeepL-NucleusSegmentation`  
+**Team Members (4):** Emir Erbil (Member 1) · Mehmet Furkan Can (Member 2) · Muhammed Yusuf Çakır (Member 3) · Taygan Tunç (Member 4)  
+**Repository:** https://github.com/Hrjdev/DeepL-NucleusSegmentation  
+**Trained Weights & Data Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`)  
+**Dataset Source:** https://www.kaggle.com/competitions/data-science-bowl-2018/data  
 **Framework & Hardware:** TensorFlow `2.21.0` / Keras `3.13.2` · Google Colab Pro (`NVIDIA L4` GPU) & Local Windows / macOS  
 
 ---
@@ -32,7 +34,7 @@ Following the Topic #12 problem definition:
 
 We audited all publicly labeled training samples in `stage1_train` via [`src/data_prep.py`](../src/data_prep.py) and [`src/eda_visuals.py`](../src/eda_visuals.py):
 
-- **Source & Integrity (`data/metadata.csv`):** Exactly **670** microscopy images (`0` missing images, `0` corrupted images, `0` empty mask directories). Noticeably, Kaggle's `stage1_test` and `stage2_test` archives do not include ground-truth masks and were therefore excluded; all `train`, `val`, and `test` partitions are derived strictly from `stage1_train`.
+- **Source & Integrity (`data/metadata.csv`):** Exactly **670** microscopy images from Kaggle Data Science Bowl 2018 (`stage1_train`, https://www.kaggle.com/competitions/data-science-bowl-2018/data) with `0` missing images, `0` corrupted images, and `0` empty mask directories. Noticeably, Kaggle's `stage1_test` and `stage2_test` archives do not include ground-truth masks and were therefore excluded; all `train`, `val`, and `test` partitions are derived strictly from `stage1_train`.
 - **Channel Format Finding:** All **670 / 670** raw images were encoded as **4-channel RGBA** PNGs. Alpha channels were stripped via `.convert("RGB")` to produce canonical 3-channel RGB images compatible with ImageNet-pretrained encoders.
 - **Mask Merging & Density:** Each image contained between **1 and 375** individual nucleus masks (median **`27.0`**, mean **`43.97`**). All instance masks were merged via pixel-wise logical OR into strict binary `{0, 255}` PNGs (`{0.0, 1.0}` at training/evaluation time).
 - **Spatial Resolution Heterogeneity:** Raw heights span `256` to `1040` px and widths span `256` to `1388` px, led by `(256x256)` (`334` images, `49.9%`), `(256x320)` (`112`), `(520x696)` (`92`), `(360x360)` (`91`), `(1024x1024)` (`16`), `(512x640)` (`13`), `(603x1272)` (`6`), `(260x347)` (`5`), and `(1040x1388)` (`1`).
@@ -102,10 +104,15 @@ Holding architecture, split, seed (`42`), and optimizer schedule constant, we va
 
 ## 5. Experimental Results
 
-> **Evaluation Transparency:** `train.py` (`experiments/experiment_log.csv`) logs per-batch Keras validation scores (`val_dice_metric`, `val_iou_metric` at `0.5`). All detailed benchmark tables below report exact standalone evaluation from `evaluate.py` (`Per-Image Mean ± Std` as primary metric alongside `Global Micro` pixel Dice/IoU, modality/contrast subgroup scores, disk size, and single **NVIDIA L4** `batch_size=1` latency after `warmup=10`).
+> **Evaluation Transparency & Background Handling:** Because binary foreground pixels represent only `13.41%` of the dataset (`86.59%` background), Dice and IoU are computed **strictly on the foreground nucleus class**, excluding True Negative background pixels from both numerator and denominator so background dominance cannot artificially inflate performance. `train.py` (`experiments/experiment_log.csv`) logs per-batch Keras validation scores (`val_dice_metric`, `val_iou_metric` at `0.5`). All detailed benchmark tables below report exact standalone evaluation from `evaluate.py`: **Per-Image Mean ± Std** (macro average across images, our primary metric) alongside **Global Micro** (dataset-wide pixel-aggregated Dice/IoU), modality/contrast subgroup means, checkpoint disk size, and single **NVIDIA L4** `batch_size=1` latency after `warmup=10`.
 
 ### 5.1 Day 2 Sanity Check & Day 3–4 Frozen vs. Fine-Tuned Validation Progression
-Before full training, an 8-image 1-batch overfit check (`50` epochs, `bce_dice`, `lr=1e-3`) confirmed optimization health (`Simple Enc-Dec: 0.8886 Dice / 0.8125 IoU`, `Basic U-Net: 0.9255 Dice / 0.8638 IoU`; `fig4_day2_sanity_check.png`). Across full training on all 470 training images (`bce_dice + geometric`):
+Before full training, an 8-image 1-batch overfit check (`50` epochs, `bce_dice`, `lr=1e-3`) confirmed optimization health (`Simple Enc-Dec: 0.8886 Dice / 0.8125 IoU`, `Basic U-Net: 0.9255 Dice / 0.8638 IoU`; Figure 4).
+
+![Day 2 One-Batch Overfit Sanity Check](figures/fig4_day2_sanity_check.png)
+*Figure 4: One-batch (8-image) overfit sanity check comparing `Simple Encoder-Decoder` and `Basic U-Net` loss/Dice curves and qualitative mask reconstructions (`report/figures/fig4_day2_sanity_check.png`).*
+
+Across full training on all 470 training images (`bce_dice + geometric`):
 - `Simple Enc-Dec` (`60` ep) $\rightarrow$ `val_dice = 0.9007`, `val_iou = 0.8252` (`evaluate.py`: `0.8999 ± 0.0671`).
 - `Basic U-Net` (`47` ep, early stop at best `32`) $\rightarrow$ `val_dice = 0.9166`, `val_iou = 0.8505` (`evaluate.py`: `0.9150 ± 0.0572`).
 - Stage 1 Frozen $\rightarrow$ Stage 2 Fine-Tuned (`experiment_log.csv`):
@@ -114,7 +121,7 @@ Before full training, an 8-image 1-batch overfit check (`50` epochs, `bce_dice`,
   - `DenseNet121-UNet`: `0.9213 -> 0.9221` (`val_iou: 0.8579 -> 0.8593`, `best_epoch 9/24`).
 
 ![Architecture Validation Curves](figures/fig5_architecture_val_curves.png)
-*Figure 4: Validation loss and Dice trajectories under identical `bce_dice + geometric` settings comparing from-scratch models against Stage 2 fine-tuned pretrained U-Nets (`report/figures/fig5_architecture_val_curves.png`).*
+*Figure 5: Validation loss and Dice trajectories under identical `bce_dice + geometric` settings comparing from-scratch models against Stage 2 fine-tuned pretrained U-Nets (`report/figures/fig5_architecture_val_curves.png`).*
 
 ### 5.2 Loss Function & Contrast Augmentation Ablations (`val`, `n=100`, `th=0.5`)
 
@@ -132,11 +139,11 @@ Before full training, an 8-image 1-batch overfit check (`50` epochs, `bce_dice`,
 
 Key ablation findings:
 1. **Why `Focal+Dice` Wins:** Pure `bce` fails severely on sparse `bright_gray` brightfield nuclei (`0.4762` Dice, high variance `±0.0812`) due to background pixel dominance (`86.59%`). Adding Soft Dice lifts `bright_gray` by `+0.22` (`0.6961`), and replacing BCE with Focal Cross-Entropy ($\gamma=2.0$) pushes `bright_gray` to **`0.7212`** (`+0.2450` over `bce`) with the lowest variance (`±0.0566`).
-2. **Modality-Specific Impact of Contrast Augmentation:** Globally on `val`, `none` (`0.9206`) outperformed `geometric` (`0.9163`) and `contrast` (`0.9133`). However, modality breakdown explains why: `contrast` achieved the **best `bright_color` (H&E histology) score (`0.8795`) and lowest H&E std (`±0.0441` vs. `±0.0600` for `none`)**, stabilizing stain color variance, whereas heavy brightness/gamma/CLAHE perturbations slowed early convergence (Figure 5) and hurt `dark_gray` (`82%` of dataset) and inverse-polarity `bright_gray`.
+2. **Modality-Specific Impact of Contrast Augmentation:** Globally on `val`, `none` (`0.9206`) outperformed `geometric` (`0.9163`) and `contrast` (`0.9133`). However, modality breakdown explains why: `contrast` achieved the **best `bright_color` (H&E histology) score (`0.8795`) and lowest H&E std (`±0.0441` vs. `±0.0600` for `none`)**, stabilizing stain color variance, whereas heavy brightness/gamma/CLAHE perturbations slowed early convergence (Figure 6) and hurt `dark_gray` (`82%` of dataset) and inverse-polarity `bright_gray`.
 3. **Validation Threshold Sweep (`MobileNetV2 S2 + focal_dice + none`):** Sweeping $\tau \in \{0.4, 0.5, 0.6\}$ on `val` confirmed $\tau = 0.5$ (`Mean Dice = 0.9240`, `IoU = 0.8626`, `Micro Dice = 0.9250`) slightly outperformed `0.4` (`0.9239` / `0.8624`) and `0.6` (`0.9226` / `0.8605`). Thus $\tau = 0.5$ was locked prior to test evaluation.
 
 ![Augmentation and Best Improved Validation Curves](figures/fig6_focal_aug_val_curves.png)
-*Figure 5: Validation trajectories under `Focal+Dice` comparing `none`, `geometric`, and `contrast` on `Basic U-Net` alongside `MobileNetV2 Stage 2 (none)`. Heavy photometric jitter induces strong early training oscillations (`contrast`, green) before stabilizing (`report/figures/fig6_focal_aug_val_curves.png`).*
+*Figure 6: Validation trajectories under `Focal+Dice` comparing `none`, `geometric`, and `contrast` on `Basic U-Net` alongside `MobileNetV2 Stage 2 (none)`. Heavy photometric jitter induces strong early training oscillations (`contrast`, green) before stabilizing (`report/figures/fig6_focal_aug_val_curves.png`).*
 
 ### 5.3 Final Held-Out Test Comparison (`test`, `n=100`, Single NVIDIA L4 GPU, `th=0.5`)
 
@@ -152,7 +159,7 @@ Key ablation findings:
 | **`MobileNetV2-UNet`** | ImageNet (Enc only) | **Stage 2 FT (`focal_dice`, `none`)** | **`6.86M`** | **`75.61`** | `189.52 ms` | **`0.9240`** | `0.9128 ± 0.0582` | `0.8446 ± 0.0937` | **`0.9164 / 0.8457`** | `0.9248` | `0.8728` | **`0.8038`** |
 
 ![Test Performance Across Contrast Subgroups](figures/fig7_test_contrast_subgroups.png)
-*Figure 6: Held-out test Mean Dice across all 6 contrast/modality strata (`dark_low`, `dark_mid`, `dark_high`, `he_low`, `he_high`, `bright_gray`), highlighting major transfer-learning gains in `bright_gray` and `he_*` (`report/figures/fig7_test_contrast_subgroups.png`).*
+*Figure 7: Held-out test Mean Dice across all 6 contrast/modality strata (`dark_low`, `dark_mid`, `dark_high`, `he_low`, `he_high`, `bright_gray`), highlighting major transfer-learning gains in `bright_gray` and `he_*` (`report/figures/fig7_test_contrast_subgroups.png`).*
 
 **Critical Generalization Finding (Val vs. Test):**
 - On `val`, `MobileNetV2 Stage 2 (focal_dice, none)` ranked #1 (`0.9240`). On unseen `test`, **`MobileNetV2 Stage 2 (bce_dice, geometric)`** edged ahead on Per-Image Mean Dice (**`0.9138`** vs. `0.9128`) and Mean IoU (**`0.8462`** vs. `0.8446`) because geometric augmentation improved generalization on scarce `he_low` H&E histology samples (`0.8565` vs. `0.8448`, while `DenseNet121 geo` reached `0.8643`).
@@ -166,13 +173,13 @@ Key ablation findings:
 Using `src/visualize.py`, we extracted Best-5 and Worst-5 test predictions (Original RGB, Ground Truth, Binary Prediction, and pixel-level TP/FP/FN error maps) for `MobileNetV2-UNet (focal_dice, none)` and baseline `Simple Encoder-Decoder`:
 
 ![Best 5 Test Predictions MobileNetV2](figures/error_analysis_mobilenetv2_unet_stage2_finetune_focal_dice_none_test_best5.png)
-*Figure 7: Top-5 held-out test predictions for `MobileNetV2-UNet (focal_dice, none)` (`Dice = 0.977–0.986`, `IoU = 0.955–0.973`), showing accurate delineation across both sparse and densely packed fluorescence fields (`report/figures/error_analysis_mobilenetv2_unet_stage2_finetune_focal_dice_none_test_best5.png`).*
+*Figure 8: Top-5 held-out test predictions for `MobileNetV2-UNet (focal_dice, none)` (`Dice = 0.977–0.986`, `IoU = 0.955–0.973`), showing accurate delineation across both sparse and densely packed fluorescence fields (`report/figures/error_analysis_mobilenetv2_unet_stage2_finetune_focal_dice_none_test_best5.png`).*
 
 ![Worst 5 Test Predictions MobileNetV2](figures/error_analysis_mobilenetv2_unet_stage2_finetune_focal_dice_none_test_worst5.png)
-*Figure 8: Bottom-5 held-out test predictions for `MobileNetV2-UNet (focal_dice, none)` (`Dice = 0.694–0.797`), exposing domain-specific failure modes (`report/figures/error_analysis_mobilenetv2_unet_stage2_finetune_focal_dice_none_test_worst5.png`).*
+*Figure 9: Bottom-5 held-out test predictions for `MobileNetV2-UNet (focal_dice, none)` (`Dice = 0.694–0.797`), exposing domain-specific failure modes (`report/figures/error_analysis_mobilenetv2_unet_stage2_finetune_focal_dice_none_test_worst5.png`).*
 
 ![Worst 5 Test Predictions Simple Enc-Dec](figures/error_analysis_simple_encoder_decoder_scratch_bce_dice_geometric_test_worst5.png)
-*Figure 9: Bottom-5 held-out test predictions for `Simple Encoder-Decoder` (`Dice = 0.537–0.705`), demonstrating severe loss of tiny `bright_gray` nuclei without skip connections (`report/figures/error_analysis_simple_encoder_decoder_scratch_bce_dice_geometric_test_worst5.png`).*
+*Figure 10: Bottom-5 held-out test predictions for `Simple Encoder-Decoder` (`Dice = 0.537–0.705`), demonstrating severe loss of tiny `bright_gray` nuclei without skip connections (`report/figures/error_analysis_simple_encoder_decoder_scratch_bce_dice_geometric_test_worst5.png`).*
 
 **Identified Failure Taxonomy:**
 1. **Defocused / Faint-Contrast Tissue Margins (`74a77855..`, `he_low`, `Dice=0.694`):** Out-of-focus purple H&E nuclei near blurred tissue borders lose chromatin contrast against stained stroma, producing localized **False Negatives (blue)** (`Simple Enc-Dec` dropped to `0.551` with large red background FPs on this same sample).
@@ -185,14 +192,14 @@ Using `src/visualize.py`, we extracted Best-5 and Worst-5 test predictions (Orig
 ## 7. Demonstration & Reproducibility
 
 - **Live Gradio 6.x Demo (`app.py`):** Loads saved `.keras` checkpoints directly from `weights/` (prioritizing Stage 2 models, with an Otsu fallback if `weights/` is empty), handles RGB/RGBA/Grayscale uploads of arbitrary resolution, applies the checkpoint-matched normalization automatically (`infer_norm_mode`), renders contoured overlay masks alongside connected foreground coverage statistics, and ships 4 unseen `test` images in `demo_samples/` spanning high/low-contrast fluorescence, H&E histology, and brightfield gray.
-- **Reproducibility Package:** Fixed random seed (`42`), pinned dependencies (`requirements.txt`), immutable split table (`data/splits.csv`), train-only statistics (`data/train_stats.json`), centralized experiment ledger (`experiments/experiment_log.csv` with all 17 runs), per-epoch CSV/PNG training curves (`experiments/curves/`), and exact `val`/`test` evaluation JSONs (`experiments/eval_val/`, `experiments/eval_test/`). Trained `.keras` weights (exceeding Git size limits) are archived in the team's shared Google Drive (`DeepLearningProject/weights/`).
+- **Reproducibility Package & Model Weights Download:** Fixed random seed (`42`), pinned dependencies (`requirements.txt`), immutable split table (`data/splits.csv`), train-only statistics (`data/train_stats.json`), centralized experiment ledger (`experiments/experiment_log.csv` with all 17 runs), per-epoch CSV/PNG training curves (`experiments/curves/`), and exact `val`/`test` evaluation JSONs (`experiments/eval_val/`, `experiments/eval_test/`). All trained `.keras` weights and dataset archives are publicly downloadable from Google Drive: https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`).
 
 ---
 
 ## 8. Limitations & Conclusion
 
 - **Limitations:**
-  1. **Instance Boundary Loss:** Merging individual instance masks into a single binary foreground mask discards touching-nuclei separation boundaries; adjacent nuclei merge into single connected blobs in dense clusters (visible in Figures 7–8). Distance-transform, boundary-weighted losses, or watershed/StarDist post-processing would be required for cell counting.
+  1. **Instance Boundary Loss:** Merging individual instance masks into a single binary foreground mask discards touching-nuclei separation boundaries; adjacent nuclei merge into single connected blobs in dense clusters (visible in Figures 8–9). Distance-transform, boundary-weighted losses, or watershed/StarDist post-processing would be required for cell counting.
   2. **Resolution Downscaling (`1024 -> 256`):** Fixed `256x256` resizing discards sub-pixel spatial cues on large `1024x1024` `bright_gray` images (`mean_fg < 2.7%`). Patch-based tiled inference or `512x512` input resolution would directly address those remaining errors.
   3. **Intensity-Polarity Sensitivity:** Pretrained models boosted `bright_color` H&E significantly (`0.8528 -> 0.8872` on `test`), while heavy global brightness/gamma/CLAHE (`contrast` aug) degraded overall scores on dominant `dark_gray` fluorescence even though it stabilized scratch H&E performance—showing that modality-conditional augmentation is preferable to uniform photometric distortion.
 - **Conclusion:** Skip connections (`Simple Enc-Dec 0.8882 -> Basic U-Net 0.9015`), imbalance-aware `Focal+Dice` optimization, and selective Stage 2 transfer learning with frozen `BatchNormalization` form a principled, compact solution. **`MobileNetV2-UNet`** (`6.86M` params, `75.61 MB`) delivered top held-out test performance (`0.9138` Mean Dice / `0.8462` IoU with `BCE+Dice + Geometric`, and `0.9164` Micro Dice / `0.8038` `bright_gray` Dice with `Focal+Dice + None`) while remaining smaller than scratch CNN baselines.
@@ -203,18 +210,18 @@ Using `src/visualize.py`, we extracted Best-5 and Worst-5 test predictions (Orig
 
 *(All 4 members contributed directly to codebase implementation, model runs, and analysis.)*
 
-| Role | Primary Ownership (Lead) | Support Role | Key Verified Deliverables |
+| Team Member (Role) | Primary Ownership (Lead) | Support Role | Key Verified Deliverables |
 | :--- | :--- | :--- | :--- |
-| **Member 1** | Dataset EDA, binary mask merging, leakage-free splitting, **Contrast Augmentation Ablation** | Loss ablation review & Report Sec 1–3 | `src/data_prep.py`, `src/eda_visuals.py`, `src/split_data.py`, `src/augmentations.py`, `focal_dice` vs `none`/`contrast` runs (`exp 11–12`), Figs 1–3 |
-| **Member 2** | **From-Scratch Baselines** (`Simple Enc-Dec` vs. `Basic U-Net`), **Loss Function Ablation**, metrics/losses | Data pipeline checks & Report Sec 4.1, 5.1 | `src/metrics.py`, `src/losses.py`, `src/models_scratch.py`, `src/sanity_check.py`, Day 3–4 scratch & loss runs (`exp 0–1, 8–10`) |
-| **Member 3** | **3 Pretrained CNN U-Nets** (`ResNet50`, `MobileNetV2`, `DenseNet121`), Stage 1/2 transfer learning & Best Improved runs | Colab L4 runner & Report Sec 4.2–4.3, 5.2 | `src/models_pretrained.py`, `src/verify_backbones.py`, `train.py`, Stage 1/2 + `MobileNetV2 + focal_dice` runs (`exp 2–7, 13–16`) |
-| **Member 4** | Same-hardware **NVIDIA L4 Benchmark**, **Error Analysis Visualizations**, **Gradio Demo**, Final Report & Slides integration | Fresh-clone verification & all QA | `evaluate.py`, `src/visualize.py`, `app.py`, `notebooks/02_colab_training.ipynb`, `experiments/eval_val|eval_test/`, Figs 4–9, Final Report |
+| **Emir Erbil** *(Member 1)* | Dataset EDA, binary mask merging, leakage-free splitting, **Contrast Augmentation Ablation** | Loss ablation review & Report Sec 1–3 | `src/data_prep.py`, `src/eda_visuals.py`, `src/split_data.py`, `src/augmentations.py`, `focal_dice` vs `none`/`contrast` runs (`exp 11–12`), Figs 1–3 |
+| **Mehmet Furkan Can** *(Member 2)* | **From-Scratch Baselines** (`Simple Enc-Dec` vs. `Basic U-Net`), **Loss Function Ablation**, metrics/losses | Data pipeline checks & Report Sec 4.1, 5.1 | `src/metrics.py`, `src/losses.py`, `src/models_scratch.py`, `src/sanity_check.py`, Day 3–4 scratch & loss runs (`exp 0–1, 8–10`), Fig 4 |
+| **Muhammed Yusuf Çakır** *(Member 3)* | **3 Pretrained CNN U-Nets** (`ResNet50`, `MobileNetV2`, `DenseNet121`), Stage 1/2 transfer learning & Best Improved runs | Colab L4 runner & Report Sec 4.2–4.3, 5.2 | `src/models_pretrained.py`, `src/verify_backbones.py`, `train.py`, Stage 1/2 + `MobileNetV2 + focal_dice` runs (`exp 2–7, 13–16`) |
+| **Taygan Tunç** *(Member 4)* | Same-hardware **NVIDIA L4 Benchmark**, **Error Analysis Visualizations**, **Gradio Demo**, Final Report & Slides integration | Fresh-clone verification & all QA | `evaluate.py`, `src/visualize.py`, `app.py`, `notebooks/02_colab_training.ipynb`, `experiments/eval_val|eval_test/`, Figs 5–10, Final Report |
 
 ---
 
 ## 10. References & Acknowledgements
 
-1. Caicedo, J. C., Goodman, A., Karhohs, K. W., et al. (2019). *Nucleus segmentation across imaging experiments: the 2018 Data Science Bowl*. Nature Methods, 16(12), 1247–1253. (Dataset: Kaggle Data Science Bowl 2018 `stage1_train`).
+1. Caicedo, J. C., Goodman, A., Karhohs, K. W., et al. (2019). *Nucleus segmentation across imaging experiments: the 2018 Data Science Bowl*. Nature Methods, 16(12), 1247–1253. Dataset source: https://www.kaggle.com/competitions/data-science-bowl-2018/data (`stage1_train`).
 2. Ronneberger, O., Fischer, P., & Brox, T. (2015). *U-Net: Convolutional Networks for Biomedical Image Segmentation*. MICCAI.
 3. He, K., Zhang, X., Ren, S., & Sun, J. (2016). *Deep Residual Learning for Image Recognition* (`ResNet50`). CVPR.
 4. Sandler, M., Howard, A., Zhu, M., Zhmoginov, A., & Chen, L.-C. (2018). *MobileNetV2: Inverted Residuals and Linear Bottlenecks*. CVPR.

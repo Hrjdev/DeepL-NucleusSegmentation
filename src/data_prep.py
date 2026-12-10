@@ -128,7 +128,7 @@ def prepare_dataset() -> None:
         total_pixels += stats["total_pixels"]
 
     metadata_df = pd.DataFrame(records)
-    metadata_path = project_root / "data" / "metadata.csv"
+    metadata_path = project_root / cfg["paths"]["metadata_csv"]
     metadata_df.to_csv(metadata_path, index=False)
 
     fg_pct = (total_fg_pixels / total_pixels) * 100.0

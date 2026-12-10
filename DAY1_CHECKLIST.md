@@ -1,5 +1,7 @@
 # Gün 1 — Adım Adım Uygulama Rehberi ve Kontrol Listesi (Checklist)
 
+> **Durum:** Tamamlandı (Arşiv / Çalışma Notu). Nihai proje sonuçları ve İngilizce final raporu için [report/final_report.md](report/final_report.md) ve [PROJECT_STATUS.md](PROJECT_STATUS.md) dosyalarına bakın.
+
 > **Amaç:** Proje altyapısını kurmak, GitHub + Colab Pro + Lokal (Windows / MacBook Pro M5) hibrit düzenini kilitlemek, Data Science Bowl 2018 (`stage1_train`) verisini inceleyip tekil çekirdek maskelerini birleştirmek ve Gün 2'deki model/pipeline aşamasına %100 hazır girmek.  
 > **Kural:** Bu rehber neyi, neden ve nasıl yapacağını adım adım anlatır — kodları ve dosyaları bizzat sen/ekibin oluşturarak ilerleyin ki Adım 10 sunumunda her satıra hakim olun.
 

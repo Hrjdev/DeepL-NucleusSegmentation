@@ -1,7 +1,7 @@
 """Generate EDA figures and package processed dataset for Google Colab.
 
 Produces:
-- report/figures/fig1_eda_representative_samples.png (6x3 visual overlay check)
+- report/figures/fig1_eda_representative_samples.png (8x3 visual overlay check)
 - report/figures/fig2_eda_distributions.png (feature & class-balance histograms)
 - processed_dsb2018.zip (processed RGB images + merged binary masks)
 """
@@ -172,7 +172,7 @@ def main() -> None:
     cfg = load_config(project_root)
 
     processed_dir = project_root / cfg["paths"]["processed_dir"]
-    meta_path = project_root / "data" / "metadata.csv"
+    meta_path = project_root / cfg["paths"]["metadata_csv"]
     meta = pd.read_csv(meta_path)
 
     samples = select_representative_samples(meta)

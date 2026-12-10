@@ -10,7 +10,8 @@
 - **Task Type:** **Binary Semantic Foreground Segmentation** (individual instance masks merged into a single binary foreground mask; NOT instance segmentation).
 - **Framework & Runtime:** TensorFlow `2.21.0` / Keras `3.13.2` (matched locally on Windows/macOS and on Google Colab Pro `NVIDIA L4 24GB`).
 - **Dataset Scope (`stage1_train` ONLY):**
-  - We use **only the 670 publicly labeled training images** from Kaggle Data Science Bowl 2018 (`stage1_train`).
+  - Source: Kaggle Data Science Bowl 2018 (https://www.kaggle.com/competitions/data-science-bowl-2018/data).
+  - We use **only the 670 publicly labeled training images** from `stage1_train`.
   - **Why we do NOT use `stage1_test` / `stage2_test`:** Kaggle's `stage1_test` / `stage2_test` downloads do not provide ground-truth nucleus masks, making Dice/IoU evaluation impossible. Per Topic #12 (*"Create training, validation, and test partitions from the publicly labeled training images"*), our `train` (470), `val` (100), and held-out `test` (100) partitions all come strictly from `stage1_train`.
 
 ---
@@ -88,18 +89,19 @@ All runs below used identical `data/splits.csv` (`470 train / 100 val / 100 test
 
 ### Team Role Matrix (4 Members)
 
-| Role | Primary Ownership | Support |
+| Team Member (Role) | Primary Ownership | Support |
 | :--- | :--- | :--- |
-| **Member 1** | Data pipeline, EDA/splitting, **Contrast Augmentation Ablation**, subgroup analysis, Report Sec 1–3 | Member 2 / Member 4 |
-| **Member 2** | **Simple Enc-Dec & Basic U-Net training**, **Loss Function Ablation**, Report Sec 4.1 & 5.1–5.3 | Member 1 / Member 3 |
-| **Member 3** | **3 Pretrained U-Nets Stage 1 Frozen & Stage 2 Fine-Tuning**, Combined Best runs, Report Sec 4.2–4.3 & 5.2 | Member 2 / Member 4 |
-| **Member 4** | Same-GPU **Colab L4 Final Test Benchmark**, `src/visualize.py` **Error Analysis**, **Gradio Demo** (`app.py`), **Final Report** | All Members |
+| **Emir Erbil** *(Member 1)* | Data pipeline, EDA/splitting, **Contrast Augmentation Ablation**, subgroup analysis, Report Sec 1–3 | Mehmet Furkan Can / Taygan Tunç |
+| **Mehmet Furkan Can** *(Member 2)* | **Simple Enc-Dec & Basic U-Net training**, **Loss Function Ablation**, Report Sec 4.1 & 5.1–5.3 | Emir Erbil / Muhammed Yusuf Çakır |
+| **Muhammed Yusuf Çakır** *(Member 3)* | **3 Pretrained U-Nets Stage 1 Frozen & Stage 2 Fine-Tuning**, Combined Best runs, Report Sec 4.2–4.3 & 5.2 | Mehmet Furkan Can / Taygan Tunç |
+| **Taygan Tunç** *(Member 4)* | Same-GPU **Colab L4 Final Test Benchmark**, `src/visualize.py` **Error Analysis**, **Gradio Demo** (`app.py`), **Final Report** | All Members |
 
 ---
 
 ## 5. Fresh Setup Guide for Teammates (Windows / macOS / Colab)
 
-> **Why data folders are empty after `git clone`:** `data/raw/`, `data/processed/`, `*.zip`, and `weights/*.keras` are intentionally excluded in `.gitignore`. You do **NOT** need raw Kaggle `stage1_train` unless re-running `src/data_prep.py` from scratch.
+> **Why data & weight folders are excluded from Git:** `data/raw/`, `data/processed/`, `*.zip`, `*.7z`, and `weights/*.keras` are intentionally excluded in `.gitignore`. Download them from the shared Google Drive folder:  
+> **Google Drive Link:** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`).
 
 ### Option A: Local Setup (Windows or MacBook Pro M4/M5)
 1. Clone & enter the repo (ensure `main` is up to date via `git pull`).
@@ -111,19 +113,13 @@ All runs below used identical `data/splits.csv` (`470 train / 100 val / 100 test
    pip install -r requirements.txt
    ```
    *(macOS Note: CPU works out-of-the-box for `app.py`, `evaluate.py`, and scripts; only install `tensorflow-metal` separately if you want Apple Silicon GPU acceleration.)*
-3. Download **`processed_dsb2018.zip` (57.23 MB)** from the team's shared Google Drive and unzip it **directly into `data/processed/`** (because the zip contains `images/` and `masks/` at its root):
-   - **Windows PowerShell:**
-     ```powershell
-     Expand-Archive -Path processed_dsb2018.zip -DestinationPath data\processed -Force
-     ```
-   - **macOS / Linux:**
-     ```bash
-     unzip -q processed_dsb2018.zip -d data/processed
-     ```
+3. From the Google Drive link above:
+   - Extract **`weights.zip`** into `weights/` (keep original `.keras` filenames so `app.py` auto-detects normalization).
+   - Extract **`data.7z`** into the repo root so `data/processed/images/` and `data/processed/masks/` exist (needed for `train.py`, `evaluate.py`, `src/dataset.py`, `src/visualize.py`; `app.py` works offline with `weights/` alone!).
 4. Verify local environment:
    ```bash
    python src/dataset.py
-   python app.py   # Opens Gradio demo (Otsu fallback works even before weights exist)
+   python app.py   # Opens Gradio demo (auto-selects Stage 2 .keras weights, or Otsu fallback if weights/ is empty)
    ```
 
 ### Option B: Google Colab Pro Setup (NVIDIA L4 GPU)
