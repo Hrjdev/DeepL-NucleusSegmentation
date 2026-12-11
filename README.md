@@ -3,7 +3,7 @@
 Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train` — 670 publicly labeled images, https://www.kaggle.com/competitions/data-science-bowl-2018/data) dataset, implemented in **TensorFlow / Keras**.
 
 > **Project Status:** Complete — See [report/final_report.md](report/final_report.md) for the full 10-section English report and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified benchmark summaries and engineering rules.  
-> **Trained Weights & Dataset Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`)
+> **Trained Weights & Dataset Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bowl-2018.zip`)
 
 ## Project Scope
 - **Task:** Binary Semantic Foreground Segmentation (individual nucleus masks merged into a single binary foreground mask)
@@ -84,15 +84,15 @@ pip install -r requirements.txt
 Because `data/raw/`, `data/processed/`, `weights/*.keras`, `*.zip`, and `*.7z` are excluded from Git, download the shared Google Drive folder:
 
 - **Google Drive Link:** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing
-  - `weights.zip` — Trained `.keras` model checkpoints (extract into `weights/` at the repository root).
+  - `weights.zip` — Trained `.keras` model checkpoints (the archive already contains a `weights/` folder, so extract it **at the repository root**, not inside `weights/`).
   - `data.7z` — Project `data/` folder containing `data/processed/` (`670` RGB images + `670` merged binary masks) along with metadata/splits (extract so `data/processed/images/` and `data/processed/masks/` exist).
-  - `data-science-bol-2018.zip` — Original raw Kaggle Data Science Bowl 2018 archive (source: https://www.kaggle.com/competitions/data-science-bowl-2018/data; only needed if rebuilding `data/processed/` from scratch via `python src/data_prep.py`).
+  - `data-science-bowl-2018.zip` — Original raw Kaggle Data Science Bowl 2018 archive (source: https://www.kaggle.com/competitions/data-science-bowl-2018/data; only needed if rebuilding `data/processed/` from scratch via `python src/data_prep.py`).
 
 ```bash
 # Example unpacking after downloading from Google Drive:
 # 1) Trained checkpoints -> weights/
-mkdir -p weights
-unzip -q weights.zip -d weights          # Windows: Expand-Archive weights.zip -DestinationPath weights -Force
+unzip -q weights.zip                     # Windows: Expand-Archive weights.zip -DestinationPath . -Force
+ls weights/*.keras                       # must list 17 files (NOT weights/weights/...)
 
 # 2) Processed dataset -> data/ (extract data.7z using 7-Zip / p7zip so data/processed/images & masks exist)
 7z x data.7z -o. -y

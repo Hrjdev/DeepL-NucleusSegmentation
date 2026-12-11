@@ -3,7 +3,7 @@
 **Course:** Deep Learning Project — Topic #12  
 **Team Members (4):** Emir Erbil (Member 1) · Mehmet Furkan Can (Member 2) · Muhammed Yusuf Çakır (Member 3) · Taygan Tunç (Member 4)  
 **Repository:** https://github.com/Hrjdev/DeepL-NucleusSegmentation  
-**Trained Weights & Data Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`)  
+**Trained Weights & Data Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bowl-2018.zip`)  
 **Dataset Source:** https://www.kaggle.com/competitions/data-science-bowl-2018/data  
 **Framework & Hardware:** TensorFlow `2.21.0` / Keras `3.13.2` · Google Colab Pro (`NVIDIA L4` GPU) & Local Windows / macOS  
 
@@ -192,7 +192,7 @@ Using `src/visualize.py`, we extracted Best-5 and Worst-5 test predictions (Orig
 ## 7. Demonstration & Reproducibility
 
 - **Live Gradio 6.x Demo (`app.py`):** Loads saved `.keras` checkpoints directly from `weights/` (prioritizing Stage 2 models, with an Otsu fallback if `weights/` is empty), handles RGB/RGBA/Grayscale uploads of arbitrary resolution, applies the checkpoint-matched normalization automatically (`infer_norm_mode`), renders contoured overlay masks alongside connected foreground coverage statistics, and ships 4 unseen `test` images in `demo_samples/` spanning high/low-contrast fluorescence, H&E histology, and brightfield gray.
-- **Reproducibility Package & Model Weights Download:** Fixed random seed (`42`), pinned dependencies (`requirements.txt`), immutable split table (`data/splits.csv`), train-only statistics (`data/train_stats.json`), centralized experiment ledger (`experiments/experiment_log.csv` with all 17 runs), per-epoch CSV/PNG training curves (`experiments/curves/`), and exact `val`/`test` evaluation JSONs (`experiments/eval_val/`, `experiments/eval_test/`). All trained `.keras` weights and dataset archives are publicly downloadable from Google Drive: https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`).
+- **Reproducibility Package & Model Weights Download:** Fixed random seed (`42`), pinned dependencies (`requirements.txt`), immutable split table (`data/splits.csv`), train-only statistics (`data/train_stats.json`), centralized experiment ledger (`experiments/experiment_log.csv` with all 17 runs), per-epoch CSV/PNG training curves (`experiments/curves/`), and exact `val`/`test` evaluation JSONs (`experiments/eval_val/`, `experiments/eval_test/`). All trained `.keras` weights and dataset archives are publicly downloadable from Google Drive: https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bowl-2018.zip`).
 
 ---
 

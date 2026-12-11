@@ -101,7 +101,7 @@ All runs below used identical `data/splits.csv` (`470 train / 100 val / 100 test
 ## 5. Fresh Setup Guide for Teammates (Windows / macOS / Colab)
 
 > **Why data & weight folders are excluded from Git:** `data/raw/`, `data/processed/`, `*.zip`, `*.7z`, and `weights/*.keras` are intentionally excluded in `.gitignore`. Download them from the shared Google Drive folder:  
-> **Google Drive Link:** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bol-2018.zip`).
+> **Google Drive Link:** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bowl-2018.zip`).
 
 ### Option A: Local Setup (Windows or MacBook Pro M4/M5)
 1. Clone & enter the repo (ensure `main` is up to date via `git pull`).
@@ -114,7 +114,7 @@ All runs below used identical `data/splits.csv` (`470 train / 100 val / 100 test
    ```
    *(macOS Note: CPU works out-of-the-box for `app.py`, `evaluate.py`, and scripts; only install `tensorflow-metal` separately if you want Apple Silicon GPU acceleration.)*
 3. From the Google Drive link above:
-   - Extract **`weights.zip`** into `weights/` (keep original `.keras` filenames so `app.py` auto-detects normalization).
+   - Extract **`weights.zip`** at the repository root (the archive already contains the `weights/` folder; keep original `.keras` filenames so `app.py` auto-detects normalization).
    - Extract **`data.7z`** into the repo root so `data/processed/images/` and `data/processed/masks/` exist (needed for `train.py`, `evaluate.py`, `src/dataset.py`, `src/visualize.py`; `app.py` works offline with `weights/` alone!).
 4. Verify local environment:
    ```bash
