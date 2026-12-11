@@ -112,7 +112,7 @@
 #### Slide 8: Two-Stage Transfer Learning & Frozen BatchNorm Protocol
 - **On-Slide Bullets:**
   - **Stage 1 — Frozen Encoder (`35 ep`, `Adam lr=1e-3`):** Adapts random decoder to ImageNet features without corrupting pretrained filters.
-  - **Stage 2 — Selective Fine-Tuning (`30 ep`, `Adam lr=1e-4`):** Reloads best Stage 1 checkpoint; unfreezes top **`30%`** of non-BN encoder layers (`37` ResNet50 / `31` MobileNetV2 / `92` DenseNet121).
+  - **Stage 2 — Selective Fine-Tuning (`30 ep`, `Adam lr=1e-4`):** Reloads best Stage 1 checkpoint; unfreezes top **`30%`** of encoder layers, excluding BatchNorm (`37` ResNet50 / `31` MobileNetV2 / `92` DenseNet121).
   - **Critical BN Decision:** All encoder `BatchNormalization` layers remain **frozen (`trainable=False`)** to prevent unstable running stats under `batch_size=16`.
   - **Consistent Stage 1 → Stage 2 Gains (`bce_dice + geo`, Val Dice):**
     - `ResNet50`: `0.9217 → 0.9225` · `MobileNetV2`: **`0.9220 → 0.9226`** · `DenseNet121`: `0.9213 → 0.9221`.
