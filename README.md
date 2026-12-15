@@ -1,8 +1,7 @@
-# Cell Nucleus Foreground Segmentation in Microscopy Images (Project #12)
+# Cell Nucleus Foreground Segmentation in Microscopy Images
 
 Binary semantic foreground segmentation of cell nuclei from heterogeneous microscopy images using the **Kaggle Data Science Bowl 2018** (`stage1_train` — 670 publicly labeled images, https://www.kaggle.com/competitions/data-science-bowl-2018/data) dataset, implemented in **TensorFlow / Keras**.
 
-> **Project Status:** Complete — See [report/final_report.md](report/final_report.md) for the full 10-section English report and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified benchmark summaries and engineering rules.  
 > **Trained Weights & Dataset Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bowl-2018.zip`)
 
 ## Project Scope
@@ -16,10 +15,10 @@ Binary semantic foreground segmentation of cell nuclei from heterogeneous micros
 
 | Activity | Lead | Support |
 | :--- | :---: | :---: |
-| Dataset Exploration, Mask Merging, Modality/Contrast Splitting & Contrast Ablations | **Emir Erbil** *(Member 1)* | Mehmet Furkan Can / Taygan Tunç |
-| From-Scratch Baselines (Simple Enc-Dec vs. Basic U-Net) & Loss Function Ablations | **Mehmet Furkan Can** *(Member 2)* | Emir Erbil / Muhammed Yusuf Çakır |
-| Pretrained CNN Encoders (`ResNet50`, `MobileNetV2`, `DenseNet121`) & Transfer Learning | **Muhammed Yusuf Çakır** *(Member 3)* | Mehmet Furkan Can / Taygan Tunç |
-| Evaluation Benchmark, Error Analysis, Gradio Demo & Final Report Integration | **Taygan Tunç** *(Member 4)* | Emir Erbil / Muhammed Yusuf Çakır |
+| Dataset Exploration, Mask Merging, Modality/Contrast Splitting & Contrast Ablations | **Emir Erbil** | Mehmet Furkan Can / Taygan Tunç |
+| From-Scratch Baselines (Simple Enc-Dec vs. Basic U-Net) & Loss Function Ablations | **Mehmet Furkan Can** | Emir Erbil / Muhammed Yusuf Çakır |
+| Pretrained CNN Encoders (`ResNet50`, `MobileNetV2`, `DenseNet121`) & Transfer Learning | **Muhammed Yusuf Çakır** | Mehmet Furkan Can / Taygan Tunç |
+| Evaluation Benchmark, Error Analysis, Gradio Demo & Final Report Integration | **Taygan Tunç** | Emir Erbil / Muhammed Yusuf Çakır |
 
 ## Hybrid Workflow
 - **Local (Windows / macOS M4-M5):** Code development, EDA, data preprocessing, visualization, and offline **Gradio** demonstration.
@@ -28,9 +27,6 @@ Binary semantic foreground segmentation of cell nuclei from heterogeneous micros
 ## Repository Structure
 ```text
 DeepLearningProject/
-├── PROJECT_STATUS.md                # Complete Days 1-7 status, verified results & setup guide
-├── DAY1_CHECKLIST.md                # Day 1 execution checklist
-├── DAY2_CHECKLIST.md                # Day 2 execution checklist
 ├── README.md                        # Setup, structure & quick commands
 ├── requirements.txt                 # Aligned package versions (TF 2.21 / Keras 3.13 / Gradio 6)
 ├── app.py                           # Gradio 6.x live demo (auto .keras discovery + Otsu fallback)
@@ -51,8 +47,6 @@ DeepLearningProject/
 │   ├── 01_eda_and_masks.ipynb       # Dataset integrity & EDA notebook
 │   └── 02_colab_training.ipynb      # Google Colab Pro (NVIDIA L4) runner for Days 3-6
 ├── report/
-│   ├── final_report.md              # Complete English Final Report (Sections 1-10)
-│   ├── report_outline.md            # Report outline with verified EDA/split facts
 │   └── figures/                     # EDA, curves, subgroup bars & TP/FP/FN error maps
 └── src/
     ├── utils.py                     # Root resolution, config loader & deterministic seeding
@@ -84,7 +78,7 @@ pip install -r requirements.txt
 Because `data/raw/`, `data/processed/`, `weights/*.keras`, `*.zip`, and `*.7z` are excluded from Git, download the shared Google Drive folder:
 
 - **Google Drive Link:** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing
-  - `weights.zip` — Trained `.keras` model checkpoints (the archive already contains a `weights/` folder, so extract it **at the repository root**, not inside `weights/`).
+  - `weights.zip` — Trained `.keras` model checkpoints (extract it **at the repository root**).
   - `data.7z` — Project `data/` folder containing `data/processed/` (`670` RGB images + `670` merged binary masks) along with metadata/splits (extract so `data/processed/images/` and `data/processed/masks/` exist).
   - `data-science-bowl-2018.zip` — Original raw Kaggle Data Science Bowl 2018 archive (source: https://www.kaggle.com/competitions/data-science-bowl-2018/data; only needed if rebuilding `data/processed/` from scratch via `python src/data_prep.py`).
 
@@ -109,7 +103,7 @@ python src/models_pretrained.py      # Requires data/processed/ + internet for I
 python app.py                        # Launches Gradio demo (works even with empty weights/)
 ```
 
-### 4. Day 3 Training (Colab Pro L4)
+### 4. Training (Colab Pro L4)
 `train.py` trains one model per run (`bce_dice` loss, `geometric` augmentation, `seed=42`). It saves the best
 checkpoint to `weights/`, the curves to `experiments/curves/`, and appends a row to `experiments/experiment_log.csv`.
 ```bash
@@ -124,7 +118,7 @@ python evaluate.py --ckpt weights/basic_unet_scratch_bce_dice_geometric.keras --
 ```
 Quick local test on CPU: add `--epochs 2 --limit 16`.
 
-### 5. Day 4 Fine-Tuning & Loss Ablation (Colab Pro L4)
+### 5. Fine-Tuning & Loss Ablation (Colab Pro L4)
 `--finetune` runs Stage 2: it loads the Stage 1 checkpoint from `weights/`, unfreezes the top 30% of the encoder
 (BatchNorm stays frozen) and trains 30 epochs with `lr=1e-4`. Run it after Stage 1 has finished.
 ```bash

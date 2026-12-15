@@ -1,6 +1,6 @@
 """Verify skip-connection layer names and preprocess_input behavior for pretrained encoders.
 
-Run this script on Colab Pro (or locally with internet on first run) to confirm
+Run this script on Colab (or locally) to confirm
 exact layer names and output shapes in TF 2.21 / Keras 3.13 before building
 src/models_pretrained.py.
 """
