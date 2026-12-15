@@ -1,7 +1,7 @@
 # Cell Nucleus Foreground Segmentation in Microscopy Images: A Comparative Study of From-Scratch CNNs, Pretrained U-Net Encoders, and Contrast-Aware Training
 
-**Course:** Deep Learning Project — Topic #12  
-**Team Members (4):** Emir Erbil (Member 1) · Mehmet Furkan Can (Member 2) · Muhammed Yusuf Çakır (Member 3) · Taygan Tunç (Member 4)  
+**Course:** Introduction To Deep Learning  
+**Team Members (4):** Emir Erbil · Mehmet Furkan Can · Muhammed Yusuf Çakır · Taygan Tunç  
 **Repository:** https://github.com/Hrjdev/DeepL-NucleusSegmentation  
 **Trained Weights & Data Archive (Google Drive):** https://drive.google.com/drive/folders/1hqcaTyQDPZIcGhhddeh2s7TwocfNbRoD?usp=sharing (`weights.zip`, `data.7z`, `data-science-bowl-2018.zip`)  
 **Dataset Source:** https://www.kaggle.com/competitions/data-science-bowl-2018/data  
@@ -11,7 +11,7 @@
 
 ## Abstract
 
-Automated segmentation of cell nuclei across heterogeneous microscopy modalities is a foundational step in quantitative bioimage analysis, yet varying illumination, staining protocols, foreground-to-background imbalance, and nuclear crowding pose substantial challenges to convolutional models. Using all **670** publicly labeled training images from the **Kaggle Data Science Bowl 2018** (`stage1_train`), we reformulated multi-instance nucleus annotations into a **binary semantic foreground segmentation** task (`(256, 256, 3)` RGB input $\rightarrow$ `(256, 256, 1)` foreground mask) under a leakage-free, near-duplicate-aware, contrast-stratified `470 / 100 / 100` (`train / val / test`) partition.
+Automated segmentation of cell nuclei across heterogeneous microscopy modalities is a foundational step in quantitative bioimage analysis, yet varying illumination, staining protocols, foreground-to-background imbalance, and nuclear crowding pose substantial challenges to convolutional models. Using all **670** publicly labeled training images from the **Kaggle Data Science Bowl 2018**, we reformulated multi-instance nucleus annotations into a **binary semantic foreground segmentation** task (`(256, 256, 3)` RGB input $\rightarrow$ `(256, 256, 1)` foreground mask) under a leakage-free, near-duplicate-aware, contrast-stratified `470 / 100 / 100` (`train / val / test`) partition.
 
 We conducted 17 controlled training runs comparing: (1) a **Simple Convolutional Encoder-Decoder** (no skip connections) against a **Basic U-Net** (with skip connections); (2) three ImageNet-pretrained encoders (**ResNet50**, **MobileNetV2**, **DenseNet121**) inside a shared U-Net decoder under a two-stage protocol (**Stage 1 Frozen Encoder** vs. **Stage 2 Selective Fine-Tuning** with frozen `BatchNormalization`); (3) four segmentation losses (**BCE**, **Soft Dice**, **BCE+Dice**, **Focal+Dice**); and (4) three augmentation regimes (**None**, **Geometric**, **Geometric + Contrast/Photometric**) analyzed across six microscopy contrast subgroups.
 
@@ -23,7 +23,7 @@ All final models were evaluated once on the held-out `test` split (`n=100`) on a
 
 Cell nucleus detection and delineation underpin cell counting, morphological profiling, and histopathology workflows. In real laboratory imaging, however, microscopy images span distinct visual domains—from low-signal dark-field fluorescence to pink/purple hematoxylin and eosin (H&E) tissue stains and pale brightfield scans with tiny scattered nuclei.
 
-Following the Topic #12 problem definition:
+Following the problem definition:
 - **Task Formulation:** **Binary Semantic Foreground Segmentation**. All individual nucleus instance masks provided per image are merged into a single foreground class (`1`) versus background (`0`).
 - **Model Input & Output:** Each image is resized to `(256, 256, 3)` RGB (`float32`, model-specific normalization) and mapped to a dense pixel-probability map `(256, 256, 1)` via a `sigmoid` output layer, binarized at decision threshold $\tau = 0.5$.
 - **Scope Clarification:** Because individual instance masks are combined into one foreground mask, this study targets semantic foreground/background separation rather than instance-level splitting of touching nuclei.
@@ -57,7 +57,7 @@ We audited all publicly labeled training samples in `stage1_train` via [`src/dat
 ### 3.1 Leakage Prevention & Stratified Splitting (`src/split_data.py`)
 To eliminate hidden data leakage before creating partitions:
 1. **Near-Duplicate & Related-Sample Audit:** All 670 images underwent pairwise SHA-256 hashing, `16x16` difference-hash (dHash) similarity, and `32x32` zero-mean Pearson correlation checks (a pair is linked when `pearson >= 0.95` and `dhash_sim >= 0.92`). This identified a near-duplicate pair (`20b20ab04937...` vs. `cb4df20a83b2...`, `pearson = 0.9775`, `dhash_sim = 0.9492`) belonging to a **6-slice `603x1272` Drosophila embryo z-stack series**. All 6 related embryo slices were linked under a single `group_id` so the entire series stayed together in `train`.
-2. **Group-Aware Stratified Split (`data/splits.csv`, `seed=42`):** Using the 6 modality/contrast strata (`dark_low`: `128/27/27`, `dark_mid`: `127/28/27`, `dark_high`: `128/27/27`, `he_low`: `38/8/8`, `he_high`: `38/8/8`, `bright_gray`: `11/2/3`), we locked **`470 train (70.1%)` / `100 val (14.9%)` / `100 test (14.9%)`** with **`0` `image_id` or `group_id` overlap**. All model development, ablations, and threshold selection used `val` exclusively; `test` remained quarantined until Day 6.
+2. **Group-Aware Stratified Split (`data/splits.csv`, `seed=42`):** Using the 6 modality/contrast strata (`dark_low`: `128/27/27`, `dark_mid`: `127/28/27`, `dark_high`: `128/27/27`, `he_low`: `38/8/8`, `he_high`: `38/8/8`, `bright_gray`: `11/2/3`), we locked **`470 train (70.1%)` / `100 val (14.9%)` / `100 test (14.9%)`** with **`0` `image_id` or `group_id` overlap**. All model development, ablations, and threshold selection used `val` exclusively; `test` remained quarantined until final model evaluation.
 
 ### 3.2 Preprocessing, Resizing Integrity & Normalization (`src/augmentations.py`, `src/dataset.py`)
 - **Interpolation Integrity:** RGB images are resized to `256x256` with bilinear interpolation (`cv2.INTER_LINEAR`), whereas binary masks strictly use **nearest-neighbor (`cv2.INTER_NEAREST`)** so ground-truth mask values remain strictly binary (`{0, 255}` $\rightarrow$ `{0.0, 1.0}`) without blurred edge values.
@@ -77,7 +77,7 @@ To eliminate hidden data leakage before creating partitions:
 ## 4. Methodology & Model Architectures
 
 ### 4.1 From-Scratch Baselines (`src/models_scratch.py`)
-To isolate the effect of multi-scale skip connections requested in Topic #12, both scratch architectures share the exact same depth, `[32, 64, 128, 256]` encoder/decoder channel schedule, `512`-channel bottleneck with `SpatialDropout2D(0.1)`, double `3x3 Conv-BatchNorm(momentum=0.9)-ReLU` blocks, `2x2` `Conv2DTranspose` upsampling, and `1x1` `sigmoid` output head:
+To isolate the effect of multi-scale skip connections, both scratch architectures share the exact same depth, `[32, 64, 128, 256]` encoder/decoder channel schedule, `512`-channel bottleneck with `SpatialDropout2D(0.1)`, double `3x3 Conv-BatchNorm(momentum=0.9)-ReLU` blocks, `2x2` `Conv2DTranspose` upsampling, and `1x1` `sigmoid` output head:
 - **`Simple Convolutional Encoder-Decoder`** (`6,985,569` total / `6,979,681` trainable params): Sequential downsampling to `16x16x512` and upsampling without skip connections.
 - **`Basic U-Net`** (`7,768,929` total / `7,763,041` trainable params): Concatenates encoder feature maps at `128x128`, `64x64`, `32x32`, and `16x16` scales with matching decoder stages.
 
@@ -106,10 +106,10 @@ Holding architecture, split, seed (`42`), and optimizer schedule constant, we va
 
 > **Evaluation Transparency & Background Handling:** Because binary foreground pixels represent only `13.41%` of the dataset (`86.59%` background), Dice and IoU are computed **strictly on the foreground nucleus class**, excluding True Negative background pixels from both numerator and denominator so background dominance cannot artificially inflate performance. `train.py` (`experiments/experiment_log.csv`) logs per-batch Keras validation scores (`val_dice_metric`, `val_iou_metric` at `0.5`). All detailed benchmark tables below report exact standalone evaluation from `evaluate.py`: **Per-Image Mean ± Std** (macro average across images, our primary metric) alongside **Global Micro** (dataset-wide pixel-aggregated Dice/IoU), modality/contrast subgroup means, checkpoint disk size, and single **NVIDIA L4** `batch_size=1` latency after `warmup=10`.
 
-### 5.1 Day 2 Sanity Check & Day 3–4 Frozen vs. Fine-Tuned Validation Progression
+### 5.1 Sanity Check & Frozen vs. Fine-Tuned Validation Progression
 Before full training, an 8-image 1-batch overfit check (`50` epochs, `bce_dice`, `lr=1e-3`) confirmed optimization health (`Simple Enc-Dec: 0.8886 Dice / 0.8125 IoU`, `Basic U-Net: 0.9255 Dice / 0.8638 IoU`; Figure 4).
 
-![Day 2 One-Batch Overfit Sanity Check](figures/fig4_day2_sanity_check.png)
+![One-Batch Overfit Sanity Check](figures/fig4_day2_sanity_check.png)
 *Figure 4: One-batch (8-image) overfit sanity check comparing `Simple Encoder-Decoder` and `Basic U-Net` loss/Dice curves and qualitative mask reconstructions (`report/figures/fig4_day2_sanity_check.png`).*
 
 Across full training on all 470 training images (`bce_dice + geometric`):
@@ -213,7 +213,7 @@ Using `src/visualize.py`, we extracted Best-5 and Worst-5 test predictions (Orig
 | Team Member (Role) | Primary Ownership (Lead) | Support Role | Key Verified Deliverables |
 | :--- | :--- | :--- | :--- |
 | **Emir Erbil** *(Member 1)* | Dataset EDA, binary mask merging, leakage-free splitting, **Contrast Augmentation Ablation** | Loss ablation review & Report Sec 1–3 | `src/data_prep.py`, `src/eda_visuals.py`, `src/split_data.py`, `src/augmentations.py`, `focal_dice` vs `none`/`contrast` runs (`exp 11–12`), Figs 1–3 |
-| **Mehmet Furkan Can** *(Member 2)* | **From-Scratch Baselines** (`Simple Enc-Dec` vs. `Basic U-Net`), **Loss Function Ablation**, metrics/losses | Data pipeline checks & Report Sec 4.1, 5.1 | `src/metrics.py`, `src/losses.py`, `src/models_scratch.py`, `src/sanity_check.py`, Day 3–4 scratch & loss runs (`exp 0–1, 8–10`), Fig 4 |
+| **Mehmet Furkan Can** *(Member 2)* | **From-Scratch Baselines** (`Simple Enc-Dec` vs. `Basic U-Net`), **Loss Function Ablation**, metrics/losses | Data pipeline checks & Report Sec 4.1, 5.1 | `src/metrics.py`, `src/losses.py`, `src/models_scratch.py`, `src/sanity_check.py`, Scratch & loss runs (`exp 0–1, 8–10`), Fig 4 |
 | **Muhammed Yusuf Çakır** *(Member 3)* | **3 Pretrained CNN U-Nets** (`ResNet50`, `MobileNetV2`, `DenseNet121`), Stage 1/2 transfer learning & Best Improved runs | Colab L4 runner & Report Sec 4.2–4.3, 5.2 | `src/models_pretrained.py`, `src/verify_backbones.py`, `train.py`, Stage 1/2 + `MobileNetV2 + focal_dice` runs (`exp 2–7, 13–16`) |
 | **Taygan Tunç** *(Member 4)* | Same-hardware **NVIDIA L4 Benchmark**, **Error Analysis Visualizations**, **Gradio Demo**, Final Report & Slides integration | Fresh-clone verification & all QA | `evaluate.py`, `src/visualize.py`, `app.py`, `notebooks/02_colab_training.ipynb`, `experiments/eval_val/` & `experiments/eval_test/`, Figs 5–10, Final Report |
 

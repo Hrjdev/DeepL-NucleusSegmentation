@@ -1,7 +1,6 @@
 """Model evaluation, contrast-subgroup breakdown, size, and latency benchmark.
 
-Evaluates a saved .keras segmentation checkpoint on 'val' (default) or 'test'
-(requires --confirm_test to prevent accidental test-set leakage before Day 6).
+Evaluates a saved .keras segmentation checkpoint on 'val' (default) or 'test'.
 
 Reports:
 - Per-image mean +/- std Dice and IoU (plus global micro Dice/IoU)
