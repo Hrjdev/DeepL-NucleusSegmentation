@@ -45,7 +45,7 @@ DeepLearningProject/
 │   └── eval_test/                   # Locked single-L4 held-out test JSON benchmarks
 ├── notebooks/
 │   ├── 01_eda_and_masks.ipynb       # Dataset integrity & EDA notebook
-│   └── 02_colab_training.ipynb      # Google Colab Pro (NVIDIA L4) runner for Days 3-6
+│   └── 02_colab_training.ipynb      # Google Colab Pro (NVIDIA L4) runner
 ├── report/
 │   └── figures/                     # EDA, curves, subgroup bars & TP/FP/FN error maps
 └── src/
